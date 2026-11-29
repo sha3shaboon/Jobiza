@@ -57,7 +57,7 @@ export function AuthForm({ mode, providers }: { mode: Mode; providers: { google:
   if (sent) {
     return (
       <div className="text-center" aria-live="polite">
-        <h1 className="mb-2 text-3xl font-semibold tracking-[-0.02em]">Check your email</h1>
+        <h1 className="page-title mb-3">Check your email</h1>
         <p className="text-sm text-muted">
           We sent a sign-in link to <strong className="text-text">{email}</strong>. It expires in 5 minutes.
         </p>
@@ -70,7 +70,7 @@ export function AuthForm({ mode, providers }: { mode: Mode; providers: { google:
 
   return (
     <div>
-      <h1 className="mb-2 text-3xl font-semibold tracking-[-0.02em]">{mode === "sign-in" ? "Welcome back" : "Create your account"}</h1>
+      <h1 className="page-title mb-3">{mode === "sign-in" ? "Welcome back" : "Create your account"}</h1>
       <p className="mb-8 text-muted">
         {mode === "sign-in" ? "Sign in to your research library." : "Start a library of the papers you're reading."}
       </p>
@@ -102,7 +102,7 @@ export function AuthForm({ mode, providers }: { mode: Mode; providers: { google:
         </>
       )}
 
-      <div className="mb-5 grid grid-cols-2 rounded-[10px] bg-surface-2 p-1 text-sm" role="tablist" aria-label="Sign-in method">
+      <div className="seg mb-5 grid w-full grid-cols-2" role="tablist" aria-label="Sign-in method">
         {(["magic", "password"] as const).map((m) => (
           <button
             key={m}
@@ -110,7 +110,7 @@ export function AuthForm({ mode, providers }: { mode: Mode; providers: { google:
             role="tab"
             aria-selected={method === m}
             onClick={() => setMethod(m)}
-            className={`min-h-9 rounded-[8px] px-3 ${method === m ? "bg-surface font-medium text-text ring-1 ring-border" : "text-muted hover:text-text"}`}
+            className="seg-item"
           >
             {m === "magic" ? "Email link" : "Password"}
           </button>
@@ -145,7 +145,7 @@ export function AuthForm({ mode, providers }: { mode: Mode; providers: { google:
             {mode === "sign-up" && <p className="mt-1 text-xs text-muted">At least 10 characters.</p>}
           </div>
         )}
-        {error && <p className="rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-sm text-danger" role="alert">{error}</p>}
+        {error && <p className="rounded-[var(--r-control)] bg-danger-soft px-3.5 py-2.5 text-sm text-danger" role="alert">{error}</p>}
         <button className="btn-primary" disabled={busy}>
           {busy ? "Please wait…" : method === "magic" ? "Email me a sign-in link" : mode === "sign-in" ? "Sign in" : "Create account"}
         </button>

@@ -71,7 +71,7 @@ export function SyncPanel() {
       title="Devices and sync"
       status={
         status && (
-          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.device.running ? "bg-accent-soft text-accent" : "bg-surface-2 text-muted"}`}>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.device.running ? "bg-tile-sage text-tile-ink" : "bg-surface-2 text-muted"}`}>
             {status.device.running ? "On" : "Off"}
           </span>
         )
@@ -84,7 +84,7 @@ export function SyncPanel() {
       }
     >
       {error && (
-        <p role="alert" className="mb-4 rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+        <p role="alert" className="mb-4 rounded-[var(--r-control)] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
           {error}
         </p>
       )}
@@ -113,7 +113,7 @@ export function SyncPanel() {
             {peers.length === 0 ? (
               <p className="mt-1 text-sm text-muted">None yet. Pair your phone or another computer to keep the same library on both.</p>
             ) : (
-              <ul className="mt-2 divide-y divide-border rounded-[12px] border border-border">
+              <ul className="mt-2 divide-y divide-border rounded-[18px] border border-border">
                 {peers.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                     <div className="min-w-0">
@@ -167,13 +167,13 @@ function PairDialog({ mode, onMode, onDone, onClose }: { mode: "invite" | "join"
       ref={ref}
       onClose={() => afterExit(onClose)}
       aria-labelledby="pair-title"
-      className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-[16px] border border-border bg-surface p-0 text-text backdrop:bg-black/40"
+      className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-[var(--r-tile)] border-0 bg-surface p-0 text-text shadow-[0_30px_80px_-30px_rgba(24,48,33,0.55)] backdrop:bg-[#183021]/45"
     >
       <div className="p-6">
-        <h2 id="pair-title" className="text-xl font-semibold">
+        <h2 id="pair-title" className="text-2xl font-bold tracking-[-0.03em]">
           Pair a device
         </h2>
-        <div role="tablist" aria-label="Pairing" className="mt-4 inline-flex rounded-[10px] bg-surface-2 p-1 text-sm">
+        <div role="tablist" aria-label="Pairing" className="seg mt-4">
           {(
             [
               ["invite", "Show a code here"],
@@ -185,7 +185,7 @@ function PairDialog({ mode, onMode, onDone, onClose }: { mode: "invite" | "join"
               role="tab"
               aria-selected={mode === m}
               onClick={() => onMode(m)}
-              className={`min-h-9 rounded-[8px] px-3 ${mode === m ? "bg-surface font-medium text-text ring-1 ring-border" : "text-muted hover:text-text"}`}
+              className="seg-item"
             >
               {label}
             </button>
@@ -240,7 +240,7 @@ function Invite({ onDone }: { onDone: () => void }) {
 
   if (state === "paired")
     return (
-      <p className="flex items-center gap-3 rounded-[10px] bg-accent-soft px-4 py-3 text-accent" role="status">
+      <p className="flex items-center gap-3 rounded-[var(--r-control)] bg-tile-sage px-4 py-3 text-tile-ink" role="status">
         <SuccessCheck />
         Paired with {peerName}. Your library is copying over now.
       </p>
@@ -263,7 +263,7 @@ function Invite({ onDone }: { onDone: () => void }) {
   return (
     <div className="grid justify-items-center gap-4 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
-      <img src={offer.qr} alt="Pairing code as a QR code" width={280} height={280} className="rounded-[12px] border border-border" />
+      <img src={offer.qr} alt="Pairing code as a QR code" width={280} height={280} className="rounded-[18px] border border-border" />
       <p className="flex items-center gap-2 text-sm text-muted" aria-live="polite">
         <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-cite motion-reduce:animate-none" />
         Waiting for the other device. The code works once, for 10 minutes.
@@ -355,7 +355,7 @@ function Join({ onDone }: { onDone: () => void }) {
 
   if (result)
     return (
-      <p className="flex items-center gap-3 rounded-[10px] bg-accent-soft px-4 py-3 text-accent" role="status">
+      <p className="flex items-center gap-3 rounded-[var(--r-control)] bg-tile-sage px-4 py-3 text-tile-ink" role="status">
         <SuccessCheck />
         {result}
       </p>
@@ -364,7 +364,7 @@ function Join({ onDone }: { onDone: () => void }) {
     <div className="grid gap-4">
       {scanning ? (
         <div className="grid gap-2">
-          <video ref={video} className="aspect-square w-full rounded-[12px] bg-black object-cover" muted playsInline />
+          <video ref={video} className="aspect-square w-full rounded-[18px] bg-black object-cover" muted playsInline />
           <button className="btn-ghost justify-self-start" onClick={() => setScanning(false)}>
             Stop scanning
           </button>

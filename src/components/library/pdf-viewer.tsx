@@ -49,7 +49,7 @@ export function PdfViewer({ paperId, initialPage, highlight }: { paperId: string
   const go = (n: number) => setPage(Math.min(Math.max(1, n), pageCount ?? n));
 
   return (
-    <div className="rounded-[14px] border border-border">
+    <div className="rounded-[var(--r-card)] border border-border">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 text-sm">
         <span className="text-muted" aria-live="polite">
           Page {page}

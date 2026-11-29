@@ -293,6 +293,11 @@ They load automatically in Claude Code sessions opened on this repository:
 | `ui-animation` | mblode/agent-skills |
 | `baseline-ui`, `fixing-motion-performance`, `fixing-accessibility`, `improve-ui`, `ui-skills-root` | ibelick/ui-skills ([ui-skills.com](https://www.ui-skills.com/)) |
 
+The interface uses the "Bloom" design: a bright page with large rounded colour blocks (field green for the main task
+on a screen, blossom pink for the library, sage and butter for the rest), heavy Readex Pro headings, and a pill-shaped
+navigation bar along the top (a tab bar at the bottom on phones). The tokens and shared styles (`tile`, `panel`,
+`tag`, `seg`, `page-title`) are in `src/app/globals.css`.
+
 The app's motion follows `ui-animation`. The tokens are in `src/app/globals.css` (`--ease-enter`, `--dur-pop` and the
 rest), and the rules are: animate only `transform` and `opacity`; give quick feedback when a button is pressed;
 make exits faster than entrances; let menus grow from the button that opened them; and save celebrations for rare

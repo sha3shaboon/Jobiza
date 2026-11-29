@@ -82,12 +82,12 @@ export function ScreeningPanel({
         </p>
       )}
       {error && (
-        <p role="alert" className="mb-4 rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+        <p role="alert" className="mb-4 rounded-[var(--r-control)] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
           {error}
         </p>
       )}
 
-      <div role="radiogroup" aria-label="Show records" className="mb-4 inline-flex rounded-[10px] bg-surface-2 p-1 text-sm">
+      <div role="radiogroup" aria-label="Show records" className="mb-4 inline-flex rounded-[var(--r-control)] bg-surface-2 p-1 text-sm">
         {(["pending", "included", "excluded"] as const).map((f) => (
           <button
             key={f}
@@ -200,7 +200,7 @@ function RecordRow({
 
         <div className="grid content-start gap-3">
           {r.ai && (
-            <div className="rounded-[10px] bg-surface-2 px-3 py-2.5 text-sm">
+            <div className="rounded-[var(--r-control)] bg-surface-2 px-3 py-2.5 text-sm">
               <p className="font-medium">
                 Claude {r.screening !== "pending" && r.decidedBy === "ai" ? "decided" : "suggests"}: {r.ai.decision === "include" ? "include" : "exclude"}
                 <span className="ml-1 font-normal text-muted tabular-nums">({r.ai.relevance}/100 relevant)</span>

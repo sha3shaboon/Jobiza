@@ -176,9 +176,9 @@ export function WritingEditor({
 
   return (
     <CitationContext.Provider value={{ labels: rendered.labels, papers: paperMap, onEdit: onEditCitation }}>
-      <div className="mx-auto max-w-6xl">
+      <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/app/writing" className="text-sm text-muted hover:text-text">
+          <Link href="/app/writing" className="text-sm font-medium text-muted hover:text-text">
             ← Writing
           </Link>
           <span className="text-sm text-muted" aria-live="polite">
@@ -200,7 +200,7 @@ export function WritingEditor({
             setTitle(e.target.value);
             if (e.target.value.trim()) queueSave({ title: e.target.value.trim() });
           }}
-          className="mt-4 w-full bg-transparent text-3xl font-semibold tracking-[-0.02em] outline-none placeholder:text-muted"
+          className="page-title mt-3 w-full bg-transparent outline-none placeholder:text-muted"
           placeholder="Untitled document"
         />
 
@@ -220,21 +220,21 @@ export function WritingEditor({
         />
 
         <div className="mt-6 grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,44rem)_1fr]">
-          <div className="doc-editor min-w-0">
+          <div className="doc-editor panel min-w-0 px-5 py-6 sm:px-10 sm:py-9">
             <EditorContent editor={editor} />
           </div>
 
-          <aside aria-label={doc.proposal ? "Proposal, references and checks" : "References and checks"} className="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto lg:border-l lg:border-border lg:pl-8">
-            <div role="tablist" aria-label="Margin" className="mb-4 inline-flex rounded-[10px] bg-surface-2 p-1 text-sm">
+          <aside aria-label={doc.proposal ? "Proposal, references and checks" : "References and checks"} className="lg:sticky lg:top-44 lg:max-h-[calc(100vh-12rem)] lg:self-start lg:overflow-y-auto">
+            <div role="tablist" aria-label="Margin" className="seg mb-4">
               {([...(doc.proposal ? (["proposal"] as const) : []), "references", "checks"] as const).map((p) => (
                 <button
                   key={p}
                   role="tab"
                   aria-selected={panel === p}
                   onClick={() => setPanel(p)}
-                  className={`relative min-h-9 rounded-[8px] px-3 transition-colors duration-200 ${panel === p ? "font-medium text-text" : "text-muted hover:text-text"}`}
+                  className={`relative min-h-9 shrink-0 rounded-full px-4 font-medium whitespace-nowrap transition-colors duration-200 ${panel === p ? "text-[var(--field-text)]" : "text-muted hover:text-text"}`}
                 >
-                  {panel === p && <motion.span layoutId="margin-tab" aria-hidden className="absolute inset-0 rounded-[8px] bg-surface shadow-sm ring-1 ring-border" transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }} />}
+                  {panel === p && <motion.span layoutId="margin-tab" aria-hidden className="absolute inset-0 rounded-full bg-field" transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }} />}
                   <span className="relative">
                   {p === "proposal" ? "Proposal" : p === "references" ? `References (${rendered.bibliography.length})` : `Claim check${checks ? ` (${checks.length})` : ""}`}
                   </span>
@@ -367,11 +367,11 @@ function Toolbar({
     };
   }, [exportOpen, exportClosing]);
   const btn = (active: boolean | undefined) =>
-    `inline-flex min-h-10 min-w-10 items-center justify-center rounded-[8px] px-2.5 text-sm transition-colors duration-150 ${active ? "bg-accent-soft font-semibold text-accent" : "text-text hover:bg-surface-2"}`;
+    `inline-flex min-h-10 min-w-10 items-center justify-center rounded-[12px] px-2.5 text-sm transition-colors duration-150 ${active ? "bg-field font-semibold text-[var(--field-text)]" : "text-text hover:bg-surface-2"}`;
   const run = (fn: (e: Editor) => void) => () => editor && fn(editor);
 
   return (
-    <div role="toolbar" aria-label="Formatting and tools" className="sticky top-0 z-10 -mx-4 mt-4 flex flex-wrap items-center gap-1 border-y border-border bg-bg/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-[12px] sm:border sm:px-2">
+    <div role="toolbar" aria-label="Formatting and tools" className="panel sticky top-[4.25rem] z-10 mt-5 flex flex-wrap items-center gap-1 p-2 shadow-[0_14px_32px_-22px_rgba(24,48,33,0.45)] md:top-[5.25rem]">
       <button className={btn(state?.h2)} aria-pressed={state?.h2} onClick={run((e) => e.chain().focus().toggleHeading({ level: 2 }).run())} title="Heading">
         H2
       </button>
@@ -394,15 +394,15 @@ function Toolbar({
         “ ”
       </button>
       <span aria-hidden className="mx-1 h-6 w-px bg-border" />
-      <button className="btn-secondary min-h-10 px-3 text-sm" onClick={onCite}>
+      <button className="btn min-h-10 bg-tile-rose px-3.5 text-sm text-tile-ink hover:brightness-95" onClick={onCite}>
         <Quote aria-hidden className="size-4" strokeWidth={1.75} />
         Cite
       </button>
-      <button className="btn-secondary min-h-10 px-3 text-sm" onClick={onDraft}>
+      <button className="btn min-h-10 bg-tile-pink px-3.5 text-sm text-tile-ink hover:brightness-95" onClick={onDraft}>
         <Feather aria-hidden className="size-4" strokeWidth={1.75} />
         Draft with Claude
       </button>
-      <button className="btn-secondary min-h-10 px-3 text-sm" onClick={onCheck} disabled={checking}>
+      <button className="btn min-h-10 bg-tile-sage px-3.5 text-sm text-tile-ink hover:brightness-95" onClick={onCheck} disabled={checking}>
         <BadgeCheck aria-hidden className="size-4" strokeWidth={1.75} />
         {checking ? "Checking…" : "Check claims"}
       </button>

@@ -84,21 +84,34 @@ export function ProposalWizard({ reviews, papers, initialReviewId }: { reviews: 
   }
 
   const errorBox = error && (
-    <p role="alert" className="mt-6 rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+    <p role="alert" className="mt-6 rounded-[var(--r-control)] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
       {error}
     </p>
   );
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <Link href="/app/writing" className="text-sm text-muted hover:text-text">
+    <div className="max-w-3xl">
+      <Link href="/app/writing" className="text-sm font-medium text-muted hover:text-text">
         ← Writing
       </Link>
-      <h1 className="mt-3 text-3xl font-semibold tracking-[-0.02em]">New research proposal</h1>
-      <ol className="mt-3 flex gap-6 text-sm" aria-label="Steps">
-        <li className={step === "brief" ? "font-medium" : "text-muted"}>1. Your idea</li>
-        <li className={step === "outline" ? "font-medium" : "text-muted"}>2. The plan</li>
-        <li className="text-muted">3. Claude writes it</li>
+      <h1 className="page-title mt-3">New research proposal</h1>
+      <ol className="mt-5 flex flex-wrap gap-2 text-sm" aria-label="Steps">
+        {(
+          [
+            ["brief", "Your idea"],
+            ["outline", "The plan"],
+            ["write", "Claude writes it"],
+          ] as const
+        ).map(([id, label], i) => (
+          <li
+            key={id}
+            aria-current={step === id ? "step" : undefined}
+            className={`flex items-center gap-2 rounded-full py-1 pr-4 pl-1 font-semibold ${step === id ? "bg-field text-[var(--field-text)]" : "bg-surface-2 text-muted"}`}
+          >
+            <span className={`grid size-7 place-items-center rounded-full text-xs ${step === id ? "bg-blossom text-[var(--blossom-fg)]" : "bg-surface"}`}>{i + 1}</span>
+            {label}
+          </li>
+        ))}
       </ol>
 
       {step === "brief" ? (
@@ -109,11 +122,11 @@ export function ProposalWizard({ reviews, papers, initialReviewId }: { reviews: 
               {(Object.keys(PROPOSAL_TEMPLATES) as ProposalType[]).map((t) => (
                 <label
                   key={t}
-                  className={`cursor-pointer rounded-[12px] border p-4 transition-colors duration-150 ${type === t ? "border-accent bg-accent-soft" : "border-border hover:bg-surface-2"}`}
+                  className={`cursor-pointer rounded-[18px] border-2 p-4 transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--focus)] ${type === t ? "border-transparent bg-tile-pink text-tile-ink" : "border-border bg-surface hover:bg-surface-2"}`}
                 >
                   <input type="radio" name="type" value={t} checked={type === t} onChange={() => setType(t)} className="sr-only" />
-                  <span className="block font-medium">{PROPOSAL_TEMPLATES[t].label}</span>
-                  <span className="mt-1 block text-sm text-muted">{PROPOSAL_TEMPLATES[t].description}</span>
+                  <span className="block font-semibold">{PROPOSAL_TEMPLATES[t].label}</span>
+                  <span className={`mt-1 block text-sm ${type === t ? "text-[#3f4f45]" : "text-muted"}`}>{PROPOSAL_TEMPLATES[t].description}</span>
                 </label>
               ))}
             </div>
@@ -179,9 +192,9 @@ export function ProposalWizard({ reviews, papers, initialReviewId }: { reviews: 
                   ["full", "Full", "About 500 words a section"],
                 ] as const
               ).map(([v, label, hint]) => (
-                <label key={v} className={`cursor-pointer rounded-[10px] border px-4 py-2.5 ${length === v ? "border-accent bg-accent-soft" : "border-border hover:bg-surface-2"}`}>
+                <label key={v} className={`cursor-pointer rounded-full border-2 px-4 py-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--focus)] ${length === v ? "border-transparent bg-field text-[var(--field-text)]" : "border-border bg-surface hover:bg-surface-2"}`}>
                   <input type="radio" name="length" value={v} checked={length === v} onChange={() => setLength(v)} className="sr-only" />
-                  <span className="font-medium">{label}</span> <span className="text-sm text-muted">{hint}</span>
+                  <span className="font-semibold">{label}</span> <span className={`text-sm ${length === v ? "text-[var(--field-muted)]" : "text-muted"}`}>{hint}</span>
                 </label>
               ))}
             </div>
@@ -301,7 +314,7 @@ function OutlineEditor({
         </h2>
         <ol className="mt-2 grid gap-3">
           {plan.sections.map((s, i) => (
-            <li key={s.id} className="rounded-[12px] border border-border p-4">
+            <li key={s.id} className="rounded-[18px] border border-border p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="w-6 text-sm text-muted tabular-nums">{i + 1}.</span>
                 <label htmlFor={`h-${s.id}`} className="sr-only">

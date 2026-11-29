@@ -1,5 +1,6 @@
 "use client";
 
+import { Cpu, Download, KeyRound, Quote, RefreshCw, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 type Settings = {
@@ -63,7 +64,7 @@ export function SettingsPanel({
   }, [settings.hasApiKey]);
 
   return (
-    <div className="mt-10">
+    <div className="mt-8 grid gap-4">
       <ApiKeyCard
         settings={settings}
         onSaved={(s, m) => {
@@ -131,7 +132,7 @@ function ApiKeyCard({
       title="Anthropic API key"
       status={
         settings.hasApiKey ? (
-          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">Connected</span>
+          <span className="rounded-full bg-tile-sage px-2.5 py-0.5 text-xs font-semibold text-tile-ink">Connected</span>
         ) : null
       }
       description={
@@ -145,7 +146,7 @@ function ApiKeyCard({
       }
     >
       {settings.hasApiKey && !editing ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-surface-2 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-control)] bg-surface-2 px-4 py-3">
           <div>
             <span translate="no" className="tabular-nums">sk-ant-…{settings.apiKeyLast4}</span>
             {settings.apiKeyVerifiedAt && (
@@ -172,7 +173,7 @@ function ApiKeyCard({
             spellCheck={false}
             required
           />
-          {error && <p className="rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-sm text-danger" role="alert">{error}</p>}
+          {error && <p className="rounded-[var(--r-control)] bg-danger-soft px-3.5 py-2.5 text-sm text-danger" role="alert">{error}</p>}
           <div className="flex gap-2">
             <button className="btn-primary" disabled={busy || !key}>{busy ? "Checking key…" : "Save and verify key"}</button>
             {settings.hasApiKey && (
@@ -222,7 +223,7 @@ function ModelCard({
       {!settings.hasApiKey ? (
         <p className="text-muted">Add your API key first to see the models it can use.</p>
       ) : models === null ? (
-        <div className="h-11 animate-pulse rounded-[10px] bg-surface-2" aria-label="Loading models…" />
+        <div className="h-11 animate-pulse rounded-[var(--r-control)] bg-surface-2" aria-label="Loading models…" />
       ) : error ? (
         <div className="flex flex-wrap items-center gap-3 text-sm text-danger" role="alert">
           {error}
@@ -303,6 +304,14 @@ function CitationCard({
 }
 
 /** One setting: explanation in the margin column, controls beside it. */
+const ROW_ICON: Record<string, { icon: LucideIcon; tone: string }> = {
+  "api-key-title": { icon: KeyRound, tone: "bg-tile-pink" },
+  "model-title": { icon: Cpu, tone: "bg-tile-sage" },
+  "style-title": { icon: Quote, tone: "bg-tile-butter" },
+  sync: { icon: RefreshCw, tone: "bg-tile-rose" },
+  updates: { icon: Download, tone: "bg-tile-sage" },
+};
+
 export function SettingRow({
   id,
   title,
@@ -316,11 +325,17 @@ export function SettingRow({
   description: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const look = ROW_ICON[id];
   return (
-    <section aria-labelledby={id} className="grid gap-4 border-t border-border py-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
+    <section aria-labelledby={id} className="panel grid gap-5 p-5 sm:p-7 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
       <div>
+        {look && (
+          <span aria-hidden className={`mb-4 grid size-12 place-items-center rounded-[16px] text-tile-ink ${look.tone}`}>
+            <look.icon className="size-6" strokeWidth={1.8} />
+          </span>
+        )}
         <div className="flex flex-wrap items-center gap-2">
-          <h2 id={id} className="text-lg font-medium">
+          <h2 id={id} className="text-xl font-bold tracking-[-0.02em]">
             {title}
           </h2>
           {status}

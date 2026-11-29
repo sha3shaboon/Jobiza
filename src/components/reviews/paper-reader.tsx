@@ -11,7 +11,7 @@ import type { ReviewRecordDto } from "@/server/reviews";
 
 const PdfViewer = dynamic(() => import("@/components/library/pdf-viewer").then((m) => m.PdfViewer), {
   ssr: false,
-  loading: () => <div className="h-[60vh] animate-pulse rounded-[14px] bg-surface-2" aria-label="Loading PDF…" />,
+  loading: () => <div className="h-[60vh] animate-pulse rounded-[var(--r-card)] bg-surface-2" aria-label="Loading PDF…" />,
 });
 
 const SOURCE_NAMES: Record<string, string> = { openalex: "OpenAlex", semantic_scholar: "Semantic Scholar", arxiv: "arXiv", pubmed: "PubMed" };
@@ -97,7 +97,7 @@ export function PaperReader({
       ref={ref}
       onClose={() => afterExit(onClose, DRAWER_EXIT_MS)}
       aria-labelledby="reader-title"
-      className="drawer ml-auto mr-0 h-dvh max-h-none w-[min(68rem,100vw)] max-w-none overflow-hidden border-l border-border bg-surface p-0 text-text backdrop:bg-black/40"
+      className="drawer ml-auto mr-0 h-dvh max-h-none w-[min(68rem,100vw)] max-w-none overflow-hidden rounded-l-[var(--r-tile)] border-0 bg-surface p-0 text-text backdrop:bg-[#183021]/45"
     >
       <div className="flex h-full flex-col">
         <header className="flex items-start gap-4 border-b border-border px-5 py-4 sm:px-8">
@@ -119,7 +119,7 @@ export function PaperReader({
         <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_19rem]">
           <main className="min-w-0 px-5 py-6 sm:px-8">
             {error && (
-              <p role="alert" className="mb-4 rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+              <p role="alert" className="mb-4 rounded-[var(--r-control)] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
                 {error}
               </p>
             )}
@@ -142,7 +142,7 @@ export function PaperReader({
                 )}
               </>
             ) : processing ? (
-              <div className="rounded-[14px] border border-border px-5 py-8" aria-live="polite">
+              <div className="rounded-[var(--r-card)] border border-border px-5 py-8" aria-live="polite">
                 <p className="flex items-center gap-2 font-medium">
                   <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-cite motion-reduce:animate-none" />
                   Getting the full text…
@@ -176,7 +176,7 @@ export function PaperReader({
             </p>
             {r.screening === "excluded" && r.exclusionReason && <p className="mt-1 text-muted">{r.exclusionReason}</p>}
             {r.ai && (
-              <div className="mt-3 rounded-[10px] bg-surface-2 px-3 py-2.5">
+              <div className="mt-3 rounded-[var(--r-control)] bg-surface-2 px-3 py-2.5">
                 <p className="font-medium">
                   Claude: {r.ai.decision}
                   <span className="ml-1 font-normal text-muted tabular-nums">({r.ai.relevance}/100 relevant)</span>

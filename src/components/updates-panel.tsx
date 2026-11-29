@@ -61,7 +61,7 @@ export function UpdatesPanel() {
       id="updates"
       title="Updates"
       status={
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${state.status === "ready" || state.status === "available" ? "bg-accent-soft text-accent" : "bg-surface-2 text-muted"}`}>
+        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${state.status === "ready" || state.status === "available" ? "bg-tile-sage text-tile-ink" : "bg-surface-2 text-muted"}`}>
           Version {state.version}
         </span>
       }
@@ -96,7 +96,7 @@ export function UpdatesPanel() {
           </div>
         )}
         {state.notes && (state.status === "available" || state.status === "ready" || state.status === "downloading") && (
-          <details className="rounded-[10px] border border-border px-3 py-2 text-sm">
+          <details className="rounded-[var(--r-control)] border border-border px-3 py-2 text-sm">
             <summary className="cursor-pointer font-medium">What&apos;s new in {state.latest}</summary>
             <p className="mt-2 whitespace-pre-line text-muted">{state.notes}</p>
           </details>
@@ -130,8 +130,8 @@ export function UpdateBanner() {
   const [hidden, setHidden] = useState<string | null>(null);
   if (!api || !state || state.status !== "ready" || hidden === state.latest) return null;
   return (
-    <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-[12px] border border-border bg-accent-soft px-4 py-3 text-sm">
-      <span className="font-medium text-accent">Jobiza {state.latest} is ready to install.</span>
+    <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-[var(--r-card)] bg-tile-pink px-5 py-4 text-sm text-tile-ink">
+      <span className="font-semibold">Jobiza {state.latest} is ready to install.</span>
       <button className="btn-primary min-h-9 px-3 text-sm" onClick={() => void api.install()}>
         {api.platform === "android" ? "Install" : "Restart and update"}
       </button>

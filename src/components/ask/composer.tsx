@@ -31,7 +31,7 @@ export function Composer({
 
   return (
     <form
-      className="flex items-end gap-3"
+      className="panel flex items-end gap-2 p-2 shadow-[0_18px_40px_-20px_rgba(24,48,33,0.4)] focus-within:border-text"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
@@ -55,7 +55,7 @@ export function Composer({
             onSubmit();
           }
         }}
-        className="input min-h-12 flex-1 resize-none py-3 leading-normal"
+        className="min-h-12 min-w-0 flex-1 resize-none bg-transparent px-3 py-3 text-base leading-normal text-text outline-none placeholder:text-muted disabled:cursor-not-allowed"
       />
       {streaming ? (
         <button type="button" className="btn-secondary min-h-12" onClick={onStop}>

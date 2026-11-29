@@ -56,10 +56,10 @@ export function ImportReferences({ onImported }: { onImported: () => void }) {
         {open ? "Hide" : "Import from Zotero, Mendeley or a .bib file"}
       </button>
       {open && (
-        <div className="mt-3 rounded-[14px] border border-border p-5">
-          <div role="tablist" className="mb-4 inline-flex rounded-[10px] bg-surface-2 p-1 text-sm">
+        <div className="panel mt-3 p-5">
+          <div role="tablist" aria-label="Import from" className="seg mb-4">
             {(["file", "zotero"] as const).map((t) => (
-              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-9 rounded-[8px] px-3 ${tab === t ? "bg-surface font-medium ring-1 ring-border" : "text-muted"}`}>
+              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className="seg-item">
                 {t === "file" ? "From a file" : "Connect Zotero"}
               </button>
             ))}
@@ -122,7 +122,7 @@ export function ImportReferences({ onImported }: { onImported: () => void }) {
             </form>
           )}
           {message && (
-            <p role={message.ok ? "status" : "alert"} className={`mt-4 rounded-[10px] px-3.5 py-2.5 text-sm ${message.ok ? "bg-accent-soft text-accent" : "bg-danger-soft text-danger"}`}>
+            <p role={message.ok ? "status" : "alert"} className={`mt-4 rounded-[var(--r-control)] px-3.5 py-2.5 text-sm ${message.ok ? "bg-tile-sage text-tile-ink" : "bg-danger-soft text-danger"}`}>
               {message.text}
             </p>
           )}

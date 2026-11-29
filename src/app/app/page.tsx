@@ -44,7 +44,17 @@ export default async function Home() {
     const [documents, reviews, conversations] = await Promise.all([listDocuments(user.id), listReviews(user.id), listConversations(user.id)]);
     const recent = [
       ...documents.map((d) => ({ kind: d.kind === "proposal" ? ("proposal" as const) : ("document" as const), id: d.id, title: d.title, href: `/app/writing/${d.id}`, at: d.updatedAt })),
-      ...reviews.map((r) => ({ kind: "review" as const, id: r.id, title: r.title, href: `/app/reviews/${r.id}`, at: r.updatedAt })),
+      ...reviews.map((r) => ({
+        kind: "review" as const,
+        id: r.id,
+        title: r.title,
+        href: `/app/reviews/${r.id}`,
+        at: r.updatedAt,
+        progress:
+          r.records > 0
+            ? { done: r.screened, total: r.records, label: r.screened < r.records ? `${(r.records - r.screened).toLocaleString()} of ${r.records.toLocaleString()} papers left to screen` : `${r.included.toLocaleString()} papers included` }
+            : undefined,
+      })),
       ...conversations.map((c) => ({ kind: "question" as const, id: c.id, title: c.title, href: `/app/ask/${c.id}`, at: c.updatedAt })),
     ]
       .sort((a, b) => b.at.localeCompare(a.at))
@@ -52,42 +62,43 @@ export default async function Home() {
     return (
       <Overview
         greeting={greeting}
-        counts={{ papers: library.total, questions: conversations.length, reviews: reviews.length, documents: documents.length }}
+        counts={{ papers: library.total, papersThisWeek: library.thisWeek, questions: conversations.length, reviews: reviews.length, documents: documents.length }}
         recent={recent}
       />
     );
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,38rem)_1fr]">
+    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div>
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">{greeting}</h1>
-        <p className="mt-2 text-lg text-muted">
-          {steps.every((s) => s.done) ? "You're all set. Ask your library anything." : `${steps.length === 4 ? "Four" : "Three"} steps and your library is ready to grow.`}
-        </p>
+        <h1 className="page-title">{greeting}</h1>
+        <p className="page-lede">{`${steps.length === 4 ? "Four" : "Three"} steps and your library is ready to grow.`}</p>
 
-        <ol className="mt-10 grid">
+        <ol className="mt-8 grid gap-3">
           {steps.map((s, i) => (
-            <li key={s.title} className="grid grid-cols-[2.25rem_1fr] gap-x-4 border-t border-border py-5">
+            <li
+              key={s.title}
+              className={`grid grid-cols-[2.75rem_1fr] gap-x-4 rounded-[var(--r-card)] p-5 ${s === next ? "bg-field text-[var(--field-text)] grain relative" : "panel"}`}
+            >
               <span
-                className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${
-                  s.done ? "bg-accent text-accent-fg" : "border border-border text-muted"
+                className={`flex size-11 items-center justify-center rounded-[14px] text-base font-bold ${
+                  s.done ? "bg-tile-sage text-tile-ink" : s === next ? "bg-blossom text-[var(--blossom-fg)]" : "bg-surface-2 text-muted"
                 }`}
               >
                 {s.done ? (
-                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-                    <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden>
+                    <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 ) : (
                   i + 1
                 )}
                 <span className="sr-only">{s.done ? "Done:" : "To do:"}</span>
               </span>
-              <div>
-                <h2 className={`text-lg font-medium ${s.done ? "text-muted line-through decoration-1" : ""}`}>{s.title}</h2>
-                {!s.done && <p className="mt-1 text-muted">{s.detail}</p>}
+              <div className="self-center">
+                <h2 className={`text-lg font-semibold ${s.done ? "text-muted line-through decoration-1" : ""}`}>{s.title}</h2>
+                {!s.done && <p className={`mt-1 ${s === next ? "text-[var(--field-muted)]" : "text-muted"}`}>{s.detail}</p>}
                 {!s.done && s.href && s === next && (
-                  <Link href={s.href} className="btn-primary mt-4">
+                  <Link href={s.href} className="btn-blossom mt-4">
                     {s.title}
                   </Link>
                 )}
@@ -97,26 +108,24 @@ export default async function Home() {
         </ol>
       </div>
 
-      <aside aria-label="Your library" className="lg:border-l lg:border-border lg:pt-20 lg:pl-10">
+      <aside aria-label="Your library" className="tile flex flex-col self-start bg-tile-pink">
         {/* eslint-disable-next-line @next/next/no-img-element -- static SVG illustration with filters */}
-        <img src="/illustrations/sprout-pot.svg" alt="" width={220} height={280} className="h-auto w-40" />
+        <img src="/illustrations/sprout-pot.svg" alt="" width={220} height={280} className="h-auto w-36" />
         {library.total === 0 ? (
           <>
-            <h2 className="mt-4 text-lg font-medium">Your library is empty</h2>
-            <p className="mt-1 max-w-xs text-muted">
-              Papers you add will show up here, ready to answer questions with the page they came from.
-            </p>
+            <h2 className="mt-4 text-xl font-bold tracking-[-0.02em]">Your library is empty</h2>
+            <p className="mt-1 text-[#3f4f45]">Papers you add show up here, ready to answer questions with the page they came from.</p>
           </>
         ) : (
           <>
-            <h2 className="mt-4 text-lg font-medium">
+            <h2 className="mt-4 text-xl font-bold tracking-[-0.02em]">
               {library.total} {library.total === 1 ? "paper" : "papers"} in your library
             </h2>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link href="/app/ask" className="btn-primary">
+              <Link href="/app/ask" className="btn bg-field text-[var(--field-text)] hover:bg-field-2">
                 Ask a question
               </Link>
-              <Link href="/app/library" className="btn-secondary">
+              <Link href="/app/library" className="btn border-2 border-[#183021]/20 text-tile-ink hover:bg-white/40">
                 Open library
               </Link>
             </div>

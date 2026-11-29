@@ -24,7 +24,7 @@ const sampleNotes = [
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
-      <div className="on-field grain relative">
+      <div className="on-field grain relative m-2 overflow-hidden rounded-[var(--r-tile)] sm:m-3">
         <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-8">
           <Logo className="text-[28px]" />
           <nav aria-label="Account" className="flex items-center gap-1 sm:gap-3">
@@ -38,7 +38,7 @@ export default function Home() {
         </header>
 
         <section className="stagger mx-auto flex w-full max-w-7xl flex-col items-center px-4 pt-12 text-center sm:px-8 md:pt-16">
-          <h1 style={{ "--i": 0 } as React.CSSProperties} className="max-w-[23ch] text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.025em] sm:text-5xl md:text-[3.75rem]">
+          <h1 style={{ "--i": 0 } as React.CSSProperties} className="max-w-[20ch] text-[2.75rem] leading-[1.02] font-bold tracking-[-0.045em] sm:text-6xl md:text-[4.5rem]">
             Ask your papers anything. Every answer cites the page.
           </h1>
           <p style={{ "--i": 1 } as React.CSSProperties} className="mt-6 max-w-[34rem] text-lg leading-relaxed text-[var(--field-muted)]">
@@ -69,14 +69,14 @@ export default function Home() {
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-8">
         <section className="grid gap-x-12 gap-y-8 py-20 md:grid-cols-[minmax(0,40rem)_1fr]">
           <div>
-            <h2 className="text-2xl font-semibold tracking-[-0.015em] sm:text-3xl">See where every answer comes from</h2>
+            <h2 className="text-[2rem] leading-[1.08] font-bold tracking-[-0.035em] sm:text-[2.5rem]">See where every answer comes from</h2>
             <p className="mt-3 max-w-[36rem] text-muted">
               Claims are highlighted in the answer and traced to the margin: which paper, which page, and the exact words
               it was based on.
             </p>
-            <figure className="mt-8 border-t border-border pt-6">
+            <figure className="panel mt-8 p-6">
               <figcaption className="text-sm text-muted">Example from a sample library</figcaption>
-              <p className="mt-2 text-sm text-muted">You asked: does sleep loss affect memory in teenagers?</p>
+              <p className="mt-3 inline-block rounded-[18px] rounded-bl-[6px] bg-tile-rose px-4 py-2.5 font-semibold text-tile-ink">Does sleep loss affect memory in teenagers?</p>
               <p className="mt-3 text-lg leading-[1.7]">
                 Yes. One night of restricted sleep <span className="cited">reduced next-day recall by about a fifth</span>
                 <sup className="ml-0.5 text-xs font-semibold text-cite">1</sup>, and{" "}
@@ -85,17 +85,17 @@ export default function Home() {
               </p>
             </figure>
           </div>
-          <aside aria-label="Sources for the example answer" className="md:border-l md:border-border md:pt-24 md:pl-8">
+          <aside aria-label="Sources for the example answer" className="self-end rounded-[var(--r-card)] bg-tile-sage p-6 text-tile-ink">
             <ol className="grid gap-6">
               {sampleNotes.map((s) => (
                 <li key={s.n} className="flex gap-3 text-sm leading-relaxed">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cite text-[11px] font-semibold text-white dark:text-[var(--bg)]">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-blossom text-xs font-bold text-[var(--blossom-fg)]">
                     {s.n}
                   </span>
                   <span>
-                    <span className="font-medium">{s.author}</span>
+                    <span className="font-semibold">{s.author}</span>
                     <span className="mt-1 block text-[15px] italic">&ldquo;{s.quote}&rdquo;</span>
-                    <span className="mt-1 block text-muted">{s.where}</span>
+                    <span className="mt-1 block text-[#3f4f45]">{s.where}</span>
                   </span>
                 </li>
               ))}
@@ -103,22 +103,22 @@ export default function Home() {
           </aside>
         </section>
 
-        <section aria-labelledby="what" className="border-t border-border py-20">
-          <h2 id="what" className="text-2xl font-semibold tracking-[-0.015em] sm:text-3xl">
+        <section aria-labelledby="what" className="pb-20">
+          <h2 id="what" className="text-[2rem] leading-[1.08] font-bold tracking-[-0.035em] sm:text-[2.5rem]">
             From first paper to finished draft
           </h2>
-          <dl className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-3">
-            {capabilities.map((c) => (
-              <div key={c.title} className="border-t-2 border-accent pt-4">
-                <dt className="text-lg font-semibold">{c.title}</dt>
-                <dd className="mt-2 leading-relaxed text-muted">{c.body}</dd>
+          <dl className="mt-8 grid gap-4 md:grid-cols-3">
+            {capabilities.map((c, i) => (
+              <div key={c.title} className={`tile min-h-56 ${["bg-tile-pink", "bg-tile-sage", "bg-tile-butter"][i]}`}>
+                <dt className="text-2xl font-bold tracking-[-0.03em]">{c.title}</dt>
+                <dd className="mt-3 leading-relaxed text-[#3f4f45]">{c.body}</dd>
               </div>
             ))}
           </dl>
         </section>
       </main>
 
-      <section id="name" aria-labelledby="name-title" className="on-field grain relative">
+      <section id="name" aria-labelledby="name-title" className="on-field grain relative m-2 overflow-hidden rounded-[var(--r-tile)] sm:m-3">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-20 sm:px-8 md:grid-cols-[1fr_1.4fr]">
           <div>
             <p lang="ar" dir="rtl" className="font-naskh text-7xl leading-tight text-blossom md:text-left">
@@ -129,7 +129,7 @@ export default function Home() {
             </p>
           </div>
           <div className="grid max-w-[38rem] gap-4 leading-relaxed">
-            <h2 id="name-title" className="text-2xl font-semibold tracking-[-0.015em]">
+            <h2 id="name-title" className="text-[1.75rem] font-bold tracking-[-0.03em]">
               About the name
             </h2>
             <p>
@@ -144,7 +144,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-border">
+      <footer>
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-muted sm:px-8">
           <Logo href={null} className="text-base" />
           <p>Your papers and API key stay in your account. Keys are encrypted at rest.</p>

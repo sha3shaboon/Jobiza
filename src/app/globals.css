@@ -1,36 +1,47 @@
 @import "tailwindcss";
 
 /*
- * Jobiza design tokens: "After the rain, in the margins".
- * Field green frames the product; white is for reading; blossom pink marks
- * actions on green and evidence (highlights, citation numbers) on white.
+ * Jobiza design tokens: "Bloom".
+ * A bright page of colour blocks: field green for the main thing on a screen,
+ * blossom pink for the library and evidence, sage and butter for the rest.
+ * Type is Readex Pro at heavy weights for headings, regular for reading.
  */
 :root {
   color-scheme: light;
-  /* reading surfaces */
-  --bg: #ffffff;
+  /* page and surfaces */
+  --bg: #fafaf7;
   --surface: #ffffff;
-  --surface-2: #f4f5f3;
-  --border: #e6e8e4;
-  --text: #1b1e24;
-  --muted: #5b616b;
-  /* field (brand chrome) */
+  --surface-2: #f1f3ee;
+  --border: #e5e9e1;
+  --text: #183021;
+  --muted: #56645b;
+  /* field (brand green) */
   --field: #183021;
   --field-2: #21402c;
   --field-border: #33503d;
   --field-text: #f1eee4;
   --field-muted: #c3d1c0;
   /* actions & evidence */
-  --accent: #21402c; /* primary action on white */
-  --accent-fg: #ffffff;
-  --accent-soft: #e8efe9;
-  --blossom: #f3b6ce; /* primary action on field, logo petals */
-  --blossom-fg: #21402c;
-  --cite: #b8467a; /* citation numbers, Arabic name on white */
+  --accent: #183021; /* primary action */
+  --accent-fg: #f1eee4;
+  --accent-soft: #e6eee4;
+  --blossom: #f3b6ce; /* the library, active nav, actions on green */
+  --blossom-fg: #183021;
+  --cite: #b8467a; /* citation numbers, tags */
   --highlight: #f6cadc;
   --danger: #b42318;
   --danger-soft: #fdecea;
   --success: #2f6b3f;
+  /* colour blocks */
+  --tile-pink: #f3b6ce;
+  --tile-rose: #fbe2ec;
+  --tile-sage: #cfe0cc;
+  --tile-butter: #f6d66b;
+  --tile-ink: #183021; /* text on every pastel tile, in both themes */
+  /* shape */
+  --r-control: 14px;
+  --r-card: 22px;
+  --r-tile: 28px;
   /* logo */
   --wordmark: var(--text);
   --logo-arabic: var(--cite);
@@ -56,28 +67,29 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #111412;
-    --surface: #171b18;
-    --surface-2: #1d221e;
-    --border: #2c332e;
-    --text: #e9e9e4;
-    --muted: #a2a9a1;
-    --field: #132619;
-    --field-2: #1b3323;
-    --field-border: #2c4634;
+    --bg: #0f1411;
+    --surface: #161c18;
+    --surface-2: #1d251f;
+    --border: #2a332c;
+    --text: #eceee7;
+    --muted: #a3ada3;
+    --field: #1b3323;
+    --field-2: #234230;
+    --field-border: #345540;
     --field-text: #f1eee4;
     --field-muted: #b3c3b0;
-    --accent: #9fc7a6;
-    --accent-fg: #102016;
-    --accent-soft: #1f2d23;
+    --accent: #f3b6ce;
+    --accent-fg: #183021;
+    --accent-soft: #24302a;
     --blossom: #f3b6ce;
-    --blossom-fg: #16291d;
+    --blossom-fg: #183021;
     --cite: #f0a3c3;
     --highlight: rgba(243, 182, 206, 0.28);
     --danger: #f19a92;
     --danger-soft: #3a1d1b;
     --success: #9fc7a6;
-    --blossom-centre: #111412;
+    --tile-rose: #f6cddd;
+    --blossom-centre: #0f1411;
     --logo-petal: #e7a0bf;
     --focus: #f3b6ce;
   }
@@ -132,6 +144,11 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
+  --color-tile-pink: var(--tile-pink);
+  --color-tile-rose: var(--tile-rose);
+  --color-tile-sage: var(--tile-sage);
+  --color-tile-butter: var(--tile-butter);
+  --color-tile-ink: var(--tile-ink);
   --font-sans: var(--font-readex), system-ui, sans-serif;
   --font-display: var(--font-display);
   --font-naskh: var(--font-naskh);
@@ -194,7 +211,7 @@ p {
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-base font-medium disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--r-control)] px-5 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-50;
   touch-action: manipulation;
   transition:
     background-color 200ms ease,
@@ -215,40 +232,69 @@ p {
   }
 }
 @utility btn-primary {
-  @apply btn bg-accent text-accent-fg hover:bg-[color-mix(in_oklab,var(--accent),black_14%)] dark:hover:bg-[color-mix(in_oklab,var(--accent),white_14%)];
+  @apply btn bg-accent text-accent-fg hover:bg-[color-mix(in_oklab,var(--accent),white_12%)] dark:hover:bg-[color-mix(in_oklab,var(--accent),white_18%)];
 }
 @utility btn-blossom {
   @apply btn bg-blossom text-[var(--blossom-fg)] hover:bg-[color-mix(in_oklab,var(--blossom),white_22%)];
 }
 @utility btn-secondary {
-  @apply btn border border-border bg-surface text-text hover:bg-surface-2;
+  @apply btn border-2 border-border bg-surface text-text hover:border-[color-mix(in_oklab,var(--border),var(--text)_18%)] hover:bg-surface-2;
 }
 @utility btn-ghost {
-  @apply btn text-muted hover:bg-surface-2 hover:text-text;
+  @apply btn font-medium text-muted hover:bg-surface-2 hover:text-text;
 }
 @utility link {
   @apply font-medium underline decoration-[1.5px] underline-offset-4 hover:decoration-cite;
 }
 @utility input {
-  @apply min-h-11 w-full rounded-[10px] border border-border bg-surface px-3.5 text-base text-text outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20;
+  @apply min-h-12 w-full rounded-[var(--r-control)] border-2 border-border bg-surface px-4 text-base text-text outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted focus:border-text focus:ring-4 focus:ring-blossom/40;
 }
 @utility label {
-  @apply mb-1.5 block text-sm font-medium;
+  @apply mb-1.5 block text-sm font-semibold;
 }
-/* A list item you can open: the whole row is the target, with a soft hover. */
+/* Screen titles: heavy and tight. */
+@utility page-title {
+  @apply text-[2.5rem] leading-[1.02] font-bold tracking-[-0.04em] text-balance sm:text-[3.25rem];
+}
+@utility page-lede {
+  @apply mt-3 max-w-[60ch] text-[17px] leading-relaxed text-muted;
+}
+@utility section-title {
+  @apply text-[22px] font-bold tracking-[-0.02em];
+}
+/* A list item you can open: a white card; the whole card is the target. */
 @utility item-row {
-  @apply relative flex items-center gap-4 rounded-[12px] px-3 py-3.5 transition-colors duration-200 hover:bg-surface-2;
+  @apply relative flex items-center gap-4 rounded-[18px] border-2 border-border bg-surface px-4 py-3.5 transition-[border-color,background-color] duration-200 hover:border-[color-mix(in_oklab,var(--border),var(--text)_20%)];
 }
-/* Icon in a soft square, leading a row or a card. */
+/* Icon in a soft rounded square, leading a row or a card. */
 @utility icon-tile {
-  @apply grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-accent;
+  @apply grid size-11 shrink-0 place-items-center rounded-[14px] bg-tile-rose text-cite;
+}
+/* A small coloured label: "Proposal", "Included", "Ready". */
+@utility tag {
+  @apply inline-flex items-center gap-1.5 rounded-full bg-tile-rose px-2.5 py-0.5 text-xs font-semibold text-[#9b3866];
+}
+/* Segmented switch: a row of pills; the selected one is filled green. */
+@utility seg {
+  @apply inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface-2 p-1 text-sm;
+}
+@utility seg-item {
+  @apply relative min-h-9 shrink-0 rounded-full px-4 font-medium whitespace-nowrap text-muted transition-colors duration-200 hover:text-text aria-selected:bg-field aria-selected:text-[var(--field-text)];
+}
+/* Colour blocks */
+@utility tile {
+  @apply relative overflow-hidden rounded-[var(--r-tile)] p-6 text-tile-ink;
 }
 /* Makes a link fill its row (put relative z-10 on any other control in the row). */
 @utility stretched {
-  @apply after:absolute after:inset-0 after:rounded-[12px] after:content-[''];
+  @apply after:absolute after:inset-0 after:rounded-[inherit] after:content-[''];
 }
 @utility panel {
-  @apply rounded-[14px] border border-border bg-surface;
+  @apply rounded-[var(--r-card)] border-2 border-border bg-surface;
+}
+/* A thin progress bar (fill with a child that sets scaleX). */
+@utility meter {
+  @apply h-2 overflow-hidden rounded-full bg-surface-2;
 }
 
 /* Native selects: explicit colours so Windows dark mode stays readable */
@@ -503,14 +549,15 @@ dialog.drawer:not([open]) {
   margin-top: 0.9em;
 }
 .doc-editor .ProseMirror h2 {
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.3;
   margin-top: 1.6em;
 }
 .doc-editor .ProseMirror h3 {
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 700;
   margin-top: 1.4em;
 }
 .doc-editor .ProseMirror ul {
@@ -522,7 +569,7 @@ dialog.drawer:not([open]) {
   padding-left: 1.4em;
 }
 .doc-editor .ProseMirror blockquote {
-  border-left: 3px solid var(--border);
+  border-left: 4px solid var(--blossom);
   padding-left: 1em;
   color: var(--muted);
 }

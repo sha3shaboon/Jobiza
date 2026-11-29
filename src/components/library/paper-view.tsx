@@ -10,7 +10,7 @@ import { HighlightedText } from "./highlighted-text";
 
 const PdfViewer = dynamic(() => import("./pdf-viewer").then((m) => m.PdfViewer), {
   ssr: false,
-  loading: () => <div className="h-[70vh] animate-pulse rounded-[14px] bg-surface-2" aria-label="Loading PDF…" />,
+  loading: () => <div className="h-[70vh] animate-pulse rounded-[var(--r-card)] bg-surface-2" aria-label="Loading PDF…" />,
 });
 
 export type Paper = PaperSummary & { abstract: string | null };
@@ -18,13 +18,13 @@ export type Paper = PaperSummary & { abstract: string | null };
 export function PaperView({ paper, initialPage, highlight }: { paper: Paper; initialPage: number; highlight: string }) {
   const byline = paperByline(paper);
   return (
-    <div className="mx-auto max-w-5xl">
-      <Link href="/app/library" className="text-sm text-muted hover:text-text">
+    <div className="max-w-5xl">
+      <Link href="/app/library" className="text-sm font-medium text-muted hover:text-text">
         ← Library
       </Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-[-0.015em] break-words sm:text-3xl">{paper.title}</h1>
+          <h1 className="text-[2rem] leading-[1.08] font-bold tracking-[-0.035em] break-words sm:text-[2.5rem]">{paper.title}</h1>
           {byline && <p className="mt-2 text-muted">{byline}</p>}
           <p className="mt-1 text-sm text-muted">
             {paper.doi && (
@@ -47,8 +47,8 @@ export function PaperView({ paper, initialPage, highlight }: { paper: Paper; ini
       </div>
 
       {highlight && (
-        <p className="mt-6 rounded-[10px] bg-surface-2 px-4 py-3 text-sm">
-          <span className="text-muted">Cited passage: </span>
+        <p className="mt-6 rounded-[var(--r-card)] bg-tile-rose px-5 py-4 text-sm text-tile-ink">
+          <span className="font-semibold">Cited passage: </span>
           <span className="cited">{highlight}</span>
         </p>
       )}
@@ -83,7 +83,7 @@ export function SectionViewer({ paper, initialSection, highlight }: { paper: Pap
   }, [paper.id, section]);
 
   return (
-    <article className="rounded-[14px] border border-border">
+    <article className="rounded-[var(--r-card)] border border-border">
       <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 text-sm">
         <span className="text-muted">
           {paper.metadataOnly ? "Abstract" : `Section ${section} of ${total}`}

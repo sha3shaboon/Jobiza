@@ -8,9 +8,9 @@ const time = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle
 
 function Box({ title, n, children }: { title: string; n: number; children?: React.ReactNode }) {
   return (
-    <div className="rounded-[12px] border border-border bg-surface px-4 py-3">
+    <div className="panel px-4 py-3.5">
       <p className="text-sm text-muted">{title}</p>
-      <p className="text-2xl font-semibold tabular-nums">{fmt.format(n)}</p>
+      <p className="text-3xl font-bold tracking-[-0.04em] tabular-nums">{fmt.format(n)}</p>
       {children && <div className="mt-2 text-sm">{children}</div>}
     </div>
   );
@@ -18,7 +18,7 @@ function Box({ title, n, children }: { title: string; n: number; children?: Reac
 
 function Side({ title, n, children }: { title: string; n: number; children?: React.ReactNode }) {
   return (
-    <div className="rounded-[12px] border border-dashed border-border px-4 py-3 text-sm">
+    <div className="rounded-[18px] border-2 border-dashed border-border px-4 py-3 text-sm">
       <p className="text-muted">
         {title}: <span className="font-semibold text-text tabular-nums">{fmt.format(n)}</span>
       </p>

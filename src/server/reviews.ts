@@ -90,6 +90,7 @@ export async function listReviews(userId: string) {
       statusDetail: r.statusDetail,
       records: of("pending") + of("included") + of("excluded"),
       included: of("included"),
+      screened: of("included") + of("excluded"),
       updatedAt: r.updatedAt.toISOString(),
     };
   });

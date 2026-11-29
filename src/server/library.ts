@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { deleteFile, looksLikePdf, paperFileKey, saveFile } from "@/lib/ingest/storage";
 import { normalizeDoi } from "@/lib/ingest/text";
@@ -185,10 +185,10 @@ export async function readyPaperIds(workspaceId: string, onlyIds?: string[]) {
 export async function libraryCounts(userId: string) {
   const ws = await workspaceFor(userId);
   const [row] = await db()
-    .select({ total: count() })
+    .select({ total: count(), thisWeek: sql<number>`count(*) filter (where ${schema.paper.createdAt} > now() - interval '7 days')::int` })
     .from(schema.paper)
     .where(eq(schema.paper.workspaceId, ws.id));
-  return { total: row?.total ?? 0 };
+  return { total: row?.total ?? 0, thisWeek: Number(row?.thisWeek ?? 0) };
 }
 
 /** Add references from BibTeX/RIS/CSL-JSON or Zotero. Skips DOIs already in the library. */

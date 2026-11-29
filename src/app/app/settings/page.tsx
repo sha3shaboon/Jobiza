@@ -13,12 +13,16 @@ export default async function SettingsPage() {
   const { user } = await requireSession();
   const settings = await getSettings(user.id);
   return (
-    <div className="mx-auto max-w-5xl">
-      <h1 className="text-3xl font-semibold tracking-[-0.02em]">Settings</h1>
-      <p className="mt-2 text-lg text-muted">Your Anthropic key pays for the AI features. Jobiza never shares it.</p>
+    <div className="max-w-5xl">
+      <h1 className="page-title">Settings</h1>
+      <p className="page-lede">Your Anthropic key pays for the AI features. Jobiza never shares it.</p>
       <SettingsPanel initial={settings} citationStyles={[...CITATION_STYLES]} />
-      {isDesktop() && <SyncPanel />}
-      {isDesktop() && <UpdatesPanel />}
+      {isDesktop() && (
+        <div className="mt-4 grid gap-4">
+          <SyncPanel />
+          <UpdatesPanel />
+        </div>
+      )}
     </div>
   );
 }

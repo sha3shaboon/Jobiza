@@ -57,12 +57,12 @@ export function DraftDialog({
     <dialog
       ref={ref}
       onClose={() => afterExit(onClose)}
-      className="m-auto w-[min(40rem,calc(100vw-2rem))] rounded-[16px] border border-border bg-surface p-0 text-text backdrop:bg-black/40"
+      className="m-auto w-[min(40rem,calc(100vw-2rem))] rounded-[var(--r-tile)] border-0 bg-surface p-0 text-text shadow-[0_30px_80px_-30px_rgba(24,48,33,0.55)] backdrop:bg-[#183021]/45"
       aria-labelledby="draft-title"
     >
       <form onSubmit={draft}>
         <div className="p-6">
-          <h2 id="draft-title" className="text-xl font-semibold">
+          <h2 id="draft-title" className="text-2xl font-bold tracking-[-0.03em]">
             Draft with Claude
           </h2>
           <p className="mt-1 text-sm text-muted">Claude writes only from your library, citing the papers and pages it uses. It&apos;s inserted at your cursor for you to edit.</p>
@@ -92,7 +92,7 @@ export function DraftDialog({
             <ScopePicker papers={ready as unknown as PaperSummary[]} value={scope} onChange={setScope} />
           </div>
           {error && (
-            <p role="alert" className="mt-4 rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+            <p role="alert" className="mt-4 rounded-[var(--r-control)] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
               {error}
             </p>
           )}

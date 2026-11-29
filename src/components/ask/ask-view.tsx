@@ -53,11 +53,14 @@ export function AskView({
   papers,
   conversation,
   initialScope,
+  initialQuestion,
 }: {
   conversations: ConversationSummary[];
   papers: PaperSummary[];
   conversation: Conversation | null;
   initialScope: string[];
+  /** A question typed on the home page: asked straight away. */
+  initialQuestion?: string;
 }) {
   const [conversations, setConversations] = useState(initialConversations);
   const [conversationId, setConversationId] = useState(conversation?.id ?? null);
@@ -143,17 +146,30 @@ export function AskView({
 
   const noPapers = papers.length === 0;
 
+  // A question typed on the home page is asked once, as soon as the screen opens.
+  // Deferred, so a development double-mount cancels the first attempt instead of asking twice.
+  const askedInitial = useRef(false);
+  useEffect(() => {
+    if (!initialQuestion || askedInitial.current || noPapers) return;
+    const t = setTimeout(() => {
+      askedInitial.current = true;
+      void ask(initialQuestion);
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once for the question passed in
+  }, [initialQuestion, noPapers]);
+
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside aria-label="Your questions" className="hidden min-w-0 lg:block">
+    <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <aside aria-label="Your questions" className="hidden min-w-0 lg:block lg:sticky lg:top-24 lg:self-start">
         <Link href="/app/ask" className="btn-primary w-full">
           <Plus aria-hidden className="size-[18px]" strokeWidth={1.75} />
           New question
         </Link>
-        <nav className="mt-6">
-          <h2 className="mb-2 text-sm font-medium text-muted">Earlier questions</h2>
+        <nav className="panel mt-4 max-h-[calc(100vh-12rem)] overflow-y-auto p-2">
+          <h2 className="px-3 pt-2 pb-1 text-sm font-semibold text-muted">Earlier questions</h2>
           {conversations.length === 0 ? (
-            <p className="text-sm text-muted">Your questions will be listed here.</p>
+            <p className="px-3 pb-2 text-sm text-muted">Your questions will be listed here.</p>
           ) : (
             <ul className="grid gap-0.5">
               {conversations.map((c) => (
@@ -161,7 +177,7 @@ export function AskView({
                   <Link
                     href={`/app/ask/${c.id}`}
                     aria-current={c.id === conversationId ? "page" : undefined}
-                    className={`block truncate rounded-[8px] px-3 py-2 text-sm ${c.id === conversationId ? "bg-surface-2 font-medium" : "text-muted hover:bg-surface-2 hover:text-text"}`}
+                    className={`block truncate rounded-[12px] px-3 py-2.5 text-sm ${c.id === conversationId ? "bg-tile-rose font-semibold text-tile-ink" : "text-muted hover:bg-surface-2 hover:text-text"}`}
                   >
                     {c.title}
                   </Link>
@@ -174,9 +190,10 @@ export function AskView({
 
       <section className="flex min-h-[calc(100vh-5rem)] min-w-0 flex-col">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-semibold tracking-[-0.02em]">Ask</h1>
+          <h1 className="page-title">Ask</h1>
           <div className="flex items-center gap-2">
-            <Link href="/app/ask" className="btn-ghost min-h-10 px-3 text-sm lg:hidden">
+            <Link href="/app/ask" className="btn-secondary min-h-10 px-3.5 text-sm lg:hidden">
+              <Plus aria-hidden className="size-4" strokeWidth={2} />
               New
             </Link>
             <ScopePicker papers={papers} value={scope} onChange={changeScope} />
@@ -187,12 +204,12 @@ export function AskView({
           {messages.length === 0 ? (
             <EmptyState noPapers={noPapers} onPick={(s) => setDraft(s)} />
           ) : (
-            <ol className="grid gap-10">
+            <ol className="grid gap-6">
               {messages.map((m) =>
                 m.role === "user" ? (
-                  <li key={m.id} className="max-w-[40rem]">
-                    <p className="text-sm text-muted">You asked</p>
-                    <p className="mt-1 text-lg font-medium whitespace-pre-wrap">{m.content}</p>
+                  <li key={m.id} className="max-w-[40rem] justify-self-start rounded-[22px] rounded-bl-[8px] bg-tile-rose px-5 py-3.5 text-tile-ink">
+                    <p className="sr-only">You asked</p>
+                    <p className="text-lg font-semibold whitespace-pre-wrap">{m.content}</p>
                   </li>
                 ) : (
                   <li key={m.id}>
@@ -205,7 +222,7 @@ export function AskView({
           <div ref={endRef} />
         </div>
 
-        <div className="sticky bottom-0 -mx-4 border-t border-border bg-bg/95 px-4 pt-3 pb-4 backdrop-blur sm:-mx-10 sm:px-10">
+        <div className="sticky bottom-24 pt-2 pb-2 md:bottom-0 md:pb-6">
           <Composer
             value={draft}
             onChange={setDraft}
@@ -224,13 +241,13 @@ export function AskView({
 function EmptyState({ noPapers, onPick }: { noPapers: boolean; onPick: (s: string) => void }) {
   if (noPapers) {
     return (
-      <div className="flex flex-col items-start gap-4 py-10 sm:flex-row sm:items-center">
+      <div className="tile flex flex-col items-start gap-5 bg-tile-pink sm:flex-row sm:items-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- static SVG illustration */}
         <img src="/illustrations/sprout-pot.svg" alt="" width={220} height={280} className="h-auto w-28" />
         <div>
-          <p className="text-lg font-medium">Add papers to ask about</p>
-          <p className="mt-1 max-w-md text-muted">Jobiza answers only from your library, so every answer can cite the page.</p>
-          <Link href="/app/library" className="btn-primary mt-4">
+          <p className="text-2xl font-bold tracking-[-0.03em]">Add papers to ask about</p>
+          <p className="mt-1 max-w-md text-[#3f4f45]">Jobiza answers only from your library, so every answer can cite the page.</p>
+          <Link href="/app/library" className="btn mt-4 bg-field text-[var(--field-text)] hover:bg-field-2">
             Go to your library
           </Link>
         </div>
@@ -238,12 +255,13 @@ function EmptyState({ noPapers, onPick }: { noPapers: boolean; onPick: (s: strin
     );
   }
   return (
-    <div className="max-w-[40rem] py-6">
-      <p className="text-lg text-muted">Ask anything about your papers. Every claim in the answer links to the page it came from.</p>
+    <div className="tile bg-tile-rose sm:p-8">
+      <p className="max-w-[22ch] text-[1.75rem] leading-[1.1] font-bold tracking-[-0.03em]">Ask anything about your papers.</p>
+      <p className="mt-2 max-w-[48ch] text-[#3f4f45]">Every claim in the answer links to the page it came from. Try one of these:</p>
       <ul className="mt-6 flex flex-wrap gap-2">
         {SUGGESTIONS.map((s) => (
           <li key={s}>
-            <button type="button" onClick={() => onPick(s)} className="btn-secondary min-h-10 px-4 text-sm">
+            <button type="button" onClick={() => onPick(s)} className="btn min-h-10 rounded-full bg-white px-4 text-sm font-medium text-tile-ink hover:bg-white/70">
               {s}
             </button>
           </li>

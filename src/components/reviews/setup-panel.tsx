@@ -33,7 +33,7 @@ function ListEditor({ label, hint, items, onChange, placeholder, disabled }: {
       <p className="mt-0.5 text-sm text-muted">{hint}</p>
       <ul className="mt-3 grid gap-2">
         {items.map((item, i) => (
-          <li key={`${item}-${i}`} className="flex items-start gap-2 rounded-[10px] bg-surface-2 px-3 py-2 text-[15px]">
+          <li key={`${item}-${i}`} className="flex items-start gap-2 rounded-[var(--r-control)] bg-surface-2 px-3 py-2 text-[15px]">
             <span className="min-w-0 flex-1 break-words">{item}</span>
             <button
               type="button"
@@ -132,7 +132,7 @@ export function SetupPanel({
         </div>
       )}
       {error && (
-        <p role="alert" className="rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+        <p role="alert" className="rounded-[var(--r-control)] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
           {error}
         </p>
       )}
@@ -153,7 +153,7 @@ export function SetupPanel({
             {SOURCES.map((s) => {
               const on = review.sources.includes(s.id);
               return (
-                <label key={s.id} className="flex cursor-pointer items-center gap-3 rounded-[10px] border border-border px-3 py-2.5">
+                <label key={s.id} className="flex cursor-pointer items-center gap-3 rounded-[var(--r-control)] border border-border px-3 py-2.5">
                   <input
                     type="checkbox"
                     className="accent-[var(--accent)]"

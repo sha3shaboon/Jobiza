@@ -31,7 +31,7 @@ export function StudiesTable({ data, running, onRun, onRead }: { data: ReviewDet
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-[14px] border border-border">
+      <div className="overflow-x-auto rounded-[var(--r-card)] border border-border">
         <table className="w-full min-w-[56rem] border-collapse text-left text-sm">
           <thead className="bg-surface-2">
             <tr>

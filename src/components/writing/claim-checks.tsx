@@ -6,7 +6,7 @@ import type { ClaimCheck } from "@/db/schema";
 import type { CitablePaper } from "./citation-node";
 
 const VERDICT: Record<ClaimCheck["verdict"], { label: string; tone: string }> = {
-  supported: { label: "Supported", tone: "bg-accent-soft text-accent" },
+  supported: { label: "Supported", tone: "bg-tile-sage text-tile-ink" },
   partly_supported: { label: "Partly supported", tone: "bg-[#fdf1d8] text-[#7a4b00] dark:bg-[#3a2e14] dark:text-[#f2c56b]" },
   not_supported: { label: "Not supported", tone: "bg-danger-soft text-danger" },
   needs_citation: { label: "Needs a citation", tone: "bg-[#fdf1d8] text-[#7a4b00] dark:bg-[#3a2e14] dark:text-[#f2c56b]" },
@@ -59,7 +59,7 @@ export function ClaimChecks({
   if (checking) return <p className="text-sm text-muted" aria-live="polite">Reading your sources and checking each claim…</p>;
   if (error)
     return (
-      <p role="alert" className="rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+      <p role="alert" className="rounded-[var(--r-control)] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
         {error}
       </p>
     );
@@ -111,7 +111,7 @@ export function ClaimChecks({
             </button>
             <p className="mt-1 text-muted">{c.explanation}</p>
             {ev && (
-              <div className="mt-2 rounded-[10px] bg-surface-2 px-3 py-2">
+              <div className="mt-2 rounded-[var(--r-control)] bg-surface-2 px-3 py-2">
                 <p className="italic">“{ev.quote}”</p>
                 <Link href={`/app/library/${ev.paperId}?${new URLSearchParams({ page: String(ev.page), hl: ev.quote })}`} className="link mt-1 inline-block text-muted">
                   {papers.get(ev.paperId)?.title ?? ev.paperTitle}, p. {ev.page}

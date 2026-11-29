@@ -158,7 +158,7 @@ export function ProposalPanel({
   return (
     <div className="text-sm">
       {writing && (
-        <div className="mb-4 rounded-[10px] bg-surface-2 px-3 py-2.5" aria-live="polite">
+        <div className="mb-4 rounded-[var(--r-control)] bg-surface-2 px-3 py-2.5" aria-live="polite">
           <p className="flex items-center gap-2 font-medium">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-cite motion-reduce:animate-none" />
             Writing “{plan.sections.find((s) => s.id === status.sectionId)?.heading}”
@@ -176,13 +176,13 @@ export function ProposalPanel({
         </div>
       )}
       {finished && !writing && (
-        <p role="status" className="mb-4 flex items-center gap-3 rounded-[10px] bg-accent-soft px-3 py-2.5 font-medium text-accent">
+        <p role="status" className="mb-4 flex items-center gap-3 rounded-[var(--r-control)] bg-tile-sage px-3 py-2.5 font-medium text-tile-ink">
           <SuccessCheck />
           Your proposal is written. Read it through and make it yours.
         </p>
       )}
       {status.state === "error" && (
-        <p role="alert" className="mb-4 rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-danger">
+        <p role="alert" className="mb-4 rounded-[var(--r-control)] bg-danger-soft px-3.5 py-2.5 text-danger">
           {status.message}
         </p>
       )}
@@ -192,7 +192,7 @@ export function ProposalPanel({
         </button>
       )}
 
-      <details className="mb-5 rounded-[10px] border border-border px-3 py-2.5" open={!plan.sections.some((s) => located.get(s.id)?.empty === false)}>
+      <details className="mb-5 rounded-[var(--r-control)] border border-border px-3 py-2.5" open={!plan.sections.some((s) => located.get(s.id)?.empty === false)}>
         <summary className="cursor-pointer font-medium">The plan</summary>
         {plan.researchQuestions.length > 0 && (
           <>

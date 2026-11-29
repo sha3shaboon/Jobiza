@@ -27,56 +27,58 @@ export function DocumentList({ documents }: { documents: Doc[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-[-0.02em]">Writing</h1>
-          <p className="mt-2 text-lg text-muted">Draft with citations from your library, check every claim, and export to Word, PDF or LaTeX.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/app/writing/proposal/new" className="btn-secondary">
-            <ScrollText aria-hidden className="size-[18px]" strokeWidth={1.75} />
-            New research proposal
-          </Link>
-          <button className="btn-primary" onClick={create} disabled={busy}>
-            <Plus aria-hidden className="size-[18px]" strokeWidth={1.75} />
-            {busy ? "Creating…" : "New document"}
-          </button>
-        </div>
+    <div>
+      <h1 className="page-title">Writing</h1>
+      <p className="page-lede">Draft with citations from your library, check every claim, and export to Word, PDF or LaTeX.</p>
+
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4">
+        <button
+          onClick={create}
+          disabled={busy}
+          className="tile flex min-h-40 flex-col items-start bg-tile-butter text-left transition-transform duration-200 ease-[var(--ease-enter)] hover:-translate-y-0.5 active:scale-[0.98] active:duration-0 disabled:opacity-60 motion-reduce:hover:translate-y-0"
+        >
+          <Plus aria-hidden className="absolute top-6 right-6 size-7" strokeWidth={1.8} />
+          <span className="mt-auto pr-10 text-2xl font-bold tracking-[-0.03em]">{busy ? "Creating…" : "New document"}</span>
+          <span className="mt-1 text-sm text-[#3f4f45]">A blank page. Cite papers from your library as you write.</span>
+        </button>
+        <Link
+          href="/app/writing/proposal/new"
+          className="tile flex min-h-40 flex-col items-start bg-tile-sage transition-transform duration-200 ease-[var(--ease-enter)] hover:-translate-y-0.5 active:scale-[0.98] active:duration-0 motion-reduce:hover:translate-y-0"
+        >
+          <ScrollText aria-hidden className="absolute top-6 right-6 size-7" strokeWidth={1.8} />
+          <span className="mt-auto pr-10 text-2xl font-bold tracking-[-0.03em]">New research proposal</span>
+          <span className="mt-1 text-sm text-[#3f4f45]">Plan it with Claude, then have each section written from your library.</span>
+        </Link>
       </div>
-      {docs.length === 0 ? (
-        <div className="mt-10 flex flex-col items-start gap-4 border-t border-border py-10 sm:flex-row sm:items-center">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static SVG illustration */}
-          <img src="/illustrations/sprout-pot.svg" alt="" width={220} height={280} className="h-auto w-28" />
-          <div>
-            <p className="text-lg font-medium">No documents yet</p>
-            <p className="mt-1 max-w-md text-muted">
-              Start a document and cite papers as you write, or plan a research proposal and let Claude write each section from your library.
-            </p>
-          </div>
-        </div>
-      ) : (
-        <ul className="mt-6 grid gap-1">
-          {docs.map((d) => (
-            <li key={d.id} className="item-row">
-              <span className="icon-tile">{d.kind === "proposal" ? <ScrollText aria-hidden className="size-[18px]" strokeWidth={1.75} /> : <FileText aria-hidden className="size-[18px]" strokeWidth={1.75} />}</span>
-              <div className="min-w-0 flex-1">
-                <Link href={`/app/writing/${d.id}`} className="stretched text-lg font-medium break-words">
+
+      <section aria-labelledby="docs-title" className="mt-12">
+        <h2 id="docs-title" className="section-title">
+          Your documents
+        </h2>
+        {docs.length === 0 ? (
+          <p className="mt-2 text-muted">Documents and proposals you start will be listed here.</p>
+        ) : (
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+            {docs.map((d) => (
+              <li key={d.id} className="panel relative flex flex-col p-5 transition-[border-color] duration-200 hover:border-[color-mix(in_oklab,var(--border),var(--text)_20%)]">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="tag">
+                    {d.kind === "proposal" ? <ScrollText aria-hidden className="size-3.5" strokeWidth={2} /> : <FileText aria-hidden className="size-3.5" strokeWidth={2} />}
+                    {d.kind === "proposal" ? "Proposal" : "Document"}
+                  </span>
+                  <button className="btn-ghost relative z-10 -mt-2 -mr-2 size-10 min-h-10 p-0 hover:text-danger" onClick={() => remove(d)} aria-label={`Delete ${d.title}`} title="Delete">
+                    <Trash2 aria-hidden className="size-[18px]" strokeWidth={1.8} />
+                  </button>
+                </div>
+                <Link href={`/app/writing/${d.id}`} className="stretched mt-2 line-clamp-2 text-[17px] leading-snug font-semibold break-words">
                   {d.title}
                 </Link>
-                <p className="mt-1 text-sm text-muted">
-                  {d.kind === "proposal" && <span className="mr-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">Proposal</span>}
-                  Edited {date.format(new Date(d.updatedAt))}
-                </p>
-              </div>
-              <button className="btn-ghost relative z-10 min-h-10 px-3 text-sm hover:text-danger" onClick={() => remove(d)} aria-label={`Delete ${d.title}`}>
-                <Trash2 aria-hidden className="size-4" strokeWidth={1.75} />
-                <span className="sr-only sm:not-sr-only">Delete</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+                <p className="mt-1 text-sm text-muted">Edited {date.format(new Date(d.updatedAt))}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

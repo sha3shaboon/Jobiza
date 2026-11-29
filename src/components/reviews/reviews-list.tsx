@@ -57,12 +57,12 @@ export function ReviewsList({ initialReviews }: { initialReviews: Summary[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <h1 className="text-3xl font-semibold tracking-[-0.02em]">Literature reviews</h1>
-      <p className="mt-2 text-lg text-muted">Search OpenAlex, Semantic Scholar, arXiv and PubMed, and turn what you find into a cited synthesis.</p>
+    <div>
+      <h1 className="page-title">Literature reviews</h1>
+      <p className="page-lede">Search OpenAlex, Semantic Scholar, arXiv and PubMed, and turn what you find into a cited synthesis.</p>
 
-      <form onSubmit={create} className="mt-8 rounded-[14px] border border-border p-6">
-        <label htmlFor="question" className="text-lg font-medium">
+      <form onSubmit={create} className="tile grain mt-8 bg-field p-6 text-[var(--field-text)] sm:p-8">
+        <label htmlFor="question" className="block max-w-[24ch] text-[1.75rem] leading-[1.1] font-bold tracking-[-0.03em]">
           What&apos;s your research question?
         </label>
         <textarea
@@ -74,61 +74,72 @@ export function ReviewsList({ initialReviews }: { initialReviews: Summary[] }) {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Does sleep deprivation affect memory consolidation in adolescents?"
-          className="input mt-3 resize-y py-3"
+          className="input mt-5 resize-y border-transparent bg-[var(--field-text)] py-3 text-[#183021] placeholder:text-[#56645b] focus:border-blossom"
         />
         <fieldset className="mt-5">
-          <legend className="mb-2 text-sm font-medium">How do you want to work?</legend>
+          <legend className="mb-2 text-sm font-semibold text-[var(--field-muted)]">How do you want to work?</legend>
           <div className="grid gap-3 md:grid-cols-2">
             {MODES.map((m) => (
               <label
                 key={m.id}
-                className={`flex cursor-pointer gap-3 rounded-[12px] border p-4 transition-colors duration-150 ${mode === m.id ? "border-accent bg-accent-soft" : "border-border hover:bg-surface-2"}`}
+                className={`flex cursor-pointer gap-3 rounded-[18px] border-2 p-4 transition-colors duration-150 ${
+                  mode === m.id ? "border-blossom bg-blossom text-[var(--blossom-fg)]" : "border-[var(--field-border)] hover:bg-field-2"
+                }`}
               >
-                <input type="radio" name="mode" value={m.id} checked={mode === m.id} onChange={() => setMode(m.id)} className="mt-1 accent-[var(--accent)]" />
+                <input type="radio" name="mode" value={m.id} checked={mode === m.id} onChange={() => setMode(m.id)} className="mt-1 accent-[#183021]" />
                 <span>
-                  <span className="block font-medium">{m.title}</span>
-                  <span className="mt-1 block text-sm leading-relaxed text-muted">{m.body}</span>
+                  <span className="block font-semibold">{m.title}</span>
+                  <span className={`mt-1 block text-sm leading-relaxed ${mode === m.id ? "text-[#3f4f45]" : "text-[var(--field-muted)]"}`}>{m.body}</span>
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
         {error && (
-          <p role="alert" className="mt-4 rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+          <p role="alert" className="mt-4 rounded-[var(--r-control)] bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
             {error}
           </p>
         )}
-        <button className="btn-primary mt-5" disabled={busy || question.trim().length < 10}>
-          <Telescope aria-hidden className="size-[18px]" strokeWidth={1.75} />
+        <button className="btn-blossom mt-6" disabled={busy || question.trim().length < 10}>
+          <Telescope aria-hidden className="size-[18px]" strokeWidth={1.9} />
           {busy ? "Starting…" : mode === "agentic" ? "Start researching" : "Set up the review"}
         </button>
       </form>
 
       <section aria-labelledby="past" className="mt-12">
-        <h2 id="past" className="text-xl font-semibold">
+        <h2 id="past" className="section-title">
           Your reviews
         </h2>
         {initialReviews.length === 0 ? (
-          <p className="mt-3 text-muted">Reviews you start will be listed here.</p>
+          <p className="mt-2 text-muted">Reviews you start will be listed here.</p>
         ) : (
-          <ul className="mt-4 grid gap-1">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
             {initialReviews.map((r) => (
-              <li key={r.id} className="item-row">
-                <span className="icon-tile">
-                  <Telescope aria-hidden className="size-[18px]" strokeWidth={1.75} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <Link href={`/app/reviews/${r.id}`} className="stretched text-lg font-medium break-words">
-                    {r.title}
-                  </Link>
-                  <p className="mt-1 text-sm text-muted">
+              <li key={r.id} className="panel relative flex flex-col p-5 transition-[border-color] duration-200 hover:border-[color-mix(in_oklab,var(--border),var(--text)_20%)]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="tag">
+                    <Telescope aria-hidden className="size-3.5" strokeWidth={2} />
                     {r.mode === "agentic" ? "Researched by Jobiza" : "Screened by you"}
-                    {r.records ? `, ${r.records} records, ${r.included} included` : ""}
-                  </p>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      r.status === "ready" ? "bg-tile-sage text-tile-ink" : r.status === "failed" ? "bg-danger-soft text-danger" : "bg-surface-2 text-muted"
+                    }`}
+                  >
+                    {STATUS_TEXT[r.status]}
+                  </span>
                 </div>
-                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${r.status === "ready" ? "bg-accent-soft text-accent" : r.status === "failed" ? "bg-danger-soft text-danger" : "bg-surface-2 text-muted"}`}>
-                  {STATUS_TEXT[r.status]}
-                </span>
+                <Link href={`/app/reviews/${r.id}`} className="stretched mt-3 line-clamp-2 text-[17px] leading-snug font-semibold break-words">
+                  {r.title}
+                </Link>
+                <p className="mt-1 text-sm text-muted">{r.records ? `${r.records} records, ${r.included} included` : "No records yet"}</p>
+                {r.records > 0 && (
+                  <span className="mt-auto block pt-4" aria-hidden>
+                    <span className="meter block">
+                      <span className="block h-full origin-left rounded-full bg-field dark:bg-blossom" style={{ transform: `scaleX(${r.screened / r.records})` }} />
+                    </span>
+                  </span>
+                )}
               </li>
             ))}
           </ul>

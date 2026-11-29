@@ -41,18 +41,18 @@ export function CitationDialog({
       ref={ref}
       onClose={() => afterExit(onClose)}
       onClick={(e) => e.target === ref.current && ref.current?.close()}
-      className="m-auto w-[min(40rem,calc(100vw-2rem))] rounded-[16px] border border-border bg-surface p-0 text-text backdrop:bg-black/40"
+      className="m-auto w-[min(40rem,calc(100vw-2rem))] rounded-[var(--r-tile)] border-0 bg-surface p-0 text-text shadow-[0_30px_80px_-30px_rgba(24,48,33,0.55)] backdrop:bg-[#183021]/45"
       aria-labelledby="cite-title"
     >
       <div className="p-6">
-        <h2 id="cite-title" className="text-xl font-semibold">
+        <h2 id="cite-title" className="text-2xl font-bold tracking-[-0.03em]">
           {state.mode === "edit" ? "Edit citation" : "Cite papers"}
         </h2>
 
         {items.length > 0 && (
           <ul className="mt-4 grid gap-2">
             {items.map((item, i) => (
-              <li key={item.paperId} className="flex flex-wrap items-center gap-3 rounded-[10px] bg-surface-2 px-3 py-2">
+              <li key={item.paperId} className="flex flex-wrap items-center gap-3 rounded-[var(--r-control)] bg-surface-2 px-3 py-2">
                 <span className="min-w-0 flex-1 text-[15px] break-words">{byId.get(item.paperId)?.title ?? "A paper that's no longer in your library"}</span>
                 <label className="flex items-center gap-2 text-sm text-muted">
                   Page

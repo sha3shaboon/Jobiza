@@ -23,7 +23,7 @@ export function Answer({
   const { segments, notes } = segmentAnswer(content, citations);
 
   return (
-    <div className="grid gap-x-10 gap-y-6 xl:grid-cols-[minmax(0,40rem)_16rem]">
+    <div className="panel grid gap-x-8 gap-y-6 p-5 sm:p-7 xl:grid-cols-[minmax(0,40rem)_17rem]">
       <div aria-live={pending ? "polite" : undefined} aria-busy={pending}>
         {content ? (
           <p className="text-[17px] leading-[1.75] whitespace-pre-wrap">
@@ -52,22 +52,23 @@ export function Answer({
           <p className="text-muted">Searching your papers…</p>
         ) : null}
         {error && (
-          <p role="alert" className={`mt-3 rounded-[10px] px-3.5 py-2.5 text-sm ${error === "Stopped." ? "bg-surface-2 text-muted" : "bg-danger-soft text-danger"}`}>
+          <p role="alert" className={`mt-3 rounded-[var(--r-control)] px-3.5 py-2.5 text-sm ${error === "Stopped." ? "bg-surface-2 text-muted" : "bg-danger-soft text-danger"}`}>
             {error}
           </p>
         )}
       </div>
 
       {notes.length > 0 && (
-        <aside aria-label="Sources" className="xl:border-l xl:border-border xl:pl-6">
+        <aside aria-label="Sources" className="rounded-[18px] bg-surface-2 p-4">
+          <h3 className="mb-3 text-sm font-semibold text-muted">Sources</h3>
           <ol className="grid gap-5">
             {notes.map(({ n, citation: c }) => (
               <li key={n} id={`note-${c.chunkId}-${n}`} className="flex gap-3 text-sm leading-relaxed">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cite text-[11px] font-semibold text-white dark:text-[var(--bg)]">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-blossom text-xs font-bold text-[var(--blossom-fg)]">
                   {n}
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-medium break-words">{c.paperTitle}</span>
+                  <span className="block font-semibold break-words">{c.paperTitle}</span>
                   <span className="mt-1 line-clamp-4 block text-[15px] italic">&ldquo;{c.citedText}&rdquo;</span>
                   <Link href={citationHref(c)} className="link mt-1 inline-block text-muted">
                     {c.locator === "section" ? "Section" : "Page"} {c.pageNumber}
