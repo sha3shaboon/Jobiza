@@ -37,15 +37,15 @@ export default function Home() {
           </nav>
         </header>
 
-        <section className="mx-auto flex w-full max-w-7xl flex-col items-center px-4 pt-12 text-center sm:px-8 md:pt-16">
-          <h1 className="max-w-[23ch] text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.025em] sm:text-5xl md:text-[3.75rem]">
+        <section className="stagger mx-auto flex w-full max-w-7xl flex-col items-center px-4 pt-12 text-center sm:px-8 md:pt-16">
+          <h1 style={{ "--i": 0 } as React.CSSProperties} className="max-w-[23ch] text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.025em] sm:text-5xl md:text-[3.75rem]">
             Ask your papers anything. Every answer cites the page.
           </h1>
-          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-[var(--field-muted)]">
+          <p style={{ "--i": 1 } as React.CSSProperties} className="mt-6 max-w-[34rem] text-lg leading-relaxed text-[var(--field-muted)]">
             Jobiza reads the papers you add and answers your questions from them, citing the exact page every time. Like
             khubbayza after the rain, your library grows on its own.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
+          <div style={{ "--i": 2 } as React.CSSProperties} className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
             <Link href="/sign-up" className="btn-blossom px-6">
               Start your library
             </Link>
@@ -60,6 +60,7 @@ export default function Home() {
             width={1000}
             height={560}
             fetchPriority="high"
+            style={{ "--i": 3 } as React.CSSProperties}
             className="mt-10 mb-10 block h-auto w-full max-w-[1180px]"
           />
         </section>

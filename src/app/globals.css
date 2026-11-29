@@ -38,6 +38,19 @@
   --blossom-centre: #ffffff;
   --logo-petal: #c25b86;
   --focus: #b8467a;
+
+  /* Motion (from the ui-animation skill's defaults). Steep starts so motion
+     answers the user at once; routine UI stays under 300ms. */
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1); /* entrances, transform hover */
+  --ease-move: cubic-bezier(0.25, 1, 0.5, 1); /* slides, drawers, panels */
+  --ease-press: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* button release */
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1); /* rare reveals */
+  --dur-press: 140ms;
+  --dur-pop: 160ms; /* menus, popovers */
+  --dur-modal: 240ms; /* dialogs */
+  --dur-move: 300ms; /* drawers, sliding panels */
+  --dur-exit: 140ms; /* everything leaves faster than it arrives */
+  --dur-page: 220ms;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -181,7 +194,25 @@ p {
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-base font-medium transition-[background-color,color,opacity,box-shadow] duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-base font-medium disabled:cursor-not-allowed disabled:opacity-50;
+  touch-action: manipulation;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    opacity 200ms ease,
+    box-shadow 200ms ease,
+    transform var(--dur-press) var(--ease-press);
+  /* Press feedback: down at once, springs back on release. */
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+    transition-duration: 0ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
 }
 @utility btn-primary {
   @apply btn bg-accent text-accent-fg hover:bg-[color-mix(in_oklab,var(--accent),black_14%)] dark:hover:bg-[color-mix(in_oklab,var(--accent),white_14%)];
@@ -203,6 +234,18 @@ p {
 }
 @utility label {
   @apply mb-1.5 block text-sm font-medium;
+}
+/* A list item you can open: the whole row is the target, with a soft hover. */
+@utility item-row {
+  @apply relative flex items-center gap-4 rounded-[12px] px-3 py-3.5 transition-colors duration-200 hover:bg-surface-2;
+}
+/* Icon in a soft square, leading a row or a card. */
+@utility icon-tile {
+  @apply grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-accent;
+}
+/* Makes a link fill its row (put relative z-10 on any other control in the row). */
+@utility stretched {
+  @apply after:absolute after:inset-0 after:rounded-[12px] after:content-[''];
 }
 @utility panel {
   @apply rounded-[14px] border border-border bg-surface;
@@ -254,13 +297,191 @@ select.input {
   transform-origin: center;
 }
 
+/* ───────────── Motion ─────────────
+ * Movement uses transform and opacity only. Each surface has one entrance.
+ * Reduced motion keeps fades and colour feedback but drops travel and scale. */
+
+/* Dialogs: grow in from 96%, leave faster; the backdrop fades with them. */
+dialog {
+  transition:
+    opacity var(--dur-modal) var(--ease-enter),
+    transform var(--dur-modal) var(--ease-enter),
+    overlay var(--dur-modal) allow-discrete,
+    display var(--dur-modal) allow-discrete;
+}
+dialog:not([open]) {
+  opacity: 0;
+  transform: scale(0.98);
+  transition-duration: var(--dur-exit);
+  transition-timing-function: ease;
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+dialog::backdrop {
+  transition:
+    opacity var(--dur-modal) var(--ease-enter),
+    overlay var(--dur-modal) allow-discrete,
+    display var(--dur-modal) allow-discrete;
+}
+dialog:not([open])::backdrop {
+  opacity: 0;
+  transition-duration: var(--dur-exit);
+}
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Side panel (the paper reader): slides in from the edge it lives on. */
+dialog.drawer {
+  transition:
+    transform var(--dur-move) var(--ease-move),
+    opacity var(--dur-move) var(--ease-move),
+    overlay var(--dur-move) allow-discrete,
+    display var(--dur-move) allow-discrete;
+}
+dialog.drawer:not([open]) {
+  opacity: 1;
+  transform: translateX(100%);
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-move);
+}
+@starting-style {
+  dialog.drawer[open] {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+}
+
+/* Menus and popovers grow from the control that opened them
+   (set transform-origin on the element: top right, top left…). */
+.popover {
+  transition:
+    opacity var(--dur-pop) var(--ease-enter),
+    transform var(--dur-pop) var(--ease-enter);
+}
+.popover[data-closing] {
+  opacity: 0;
+  transform: scale(0.98);
+  transition-duration: 100ms;
+  transition-timing-function: ease;
+}
+@starting-style {
+  .popover {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+/* Navigating: the new page settles in. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.page-enter {
+  animation: page-enter var(--dur-page) var(--ease-enter) both;
+}
+
+/* Rows that arrive while you watch (a paper you just added, a new message). */
+.row-enter {
+  transition:
+    opacity 260ms var(--ease-enter),
+    transform 260ms var(--ease-enter);
+}
+@starting-style {
+  .row-enter {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Short staggers for groups that appear together on rare screens: set --i on each child. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.stagger > * {
+  animation: rise 320ms var(--ease-enter) both;
+  animation-delay: calc(min(var(--i, 0), 6) * 40ms);
+}
+
+/* A "done" tick that draws itself, for rare success moments. */
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.success-check {
+  animation: pop 320ms var(--ease-expo) both;
+}
+.success-check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: draw 360ms var(--ease-expo) 140ms forwards;
+}
+
+/* Text that changes in place ("Saving…" → "Saved"): a soft crossfade. */
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+.text-swap {
+  animation: swap-in 200ms ease both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-delay: 0ms !important;
-    transition-duration: 1ms !important;
+  dialog,
+  dialog.drawer,
+  .popover,
+  .row-enter {
+    transform: none !important;
+  }
+  @starting-style {
+    dialog[open],
+    dialog.drawer[open],
+    .popover,
+    .row-enter {
+      transform: none;
+    }
+  }
+  dialog.drawer:not([open]) {
+    opacity: 0;
+  }
+  .page-enter,
+  .stagger > * {
+    animation-name: fade-in;
+  }
+  .success-check {
+    animation: none;
+  }
+  .success-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .bloom {
+    animation: fade-in 300ms ease both;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
 

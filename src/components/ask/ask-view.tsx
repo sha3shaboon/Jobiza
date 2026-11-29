@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { MessageCitation } from "@/db/schema";
@@ -146,6 +147,7 @@ export function AskView({
     <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside aria-label="Your questions" className="hidden min-w-0 lg:block">
         <Link href="/app/ask" className="btn-primary w-full">
+          <Plus aria-hidden className="size-[18px]" strokeWidth={1.75} />
           New question
         </Link>
         <nav className="mt-6">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SectionViewer, type Paper } from "@/components/library/paper-view";
 import { api } from "@/lib/client-api";
+import { afterExit, DRAWER_EXIT_MS } from "@/lib/motion";
 import { formatAuthors } from "@/lib/paper-format";
 import type { ReviewRecordDto } from "@/server/reviews";
 
@@ -94,9 +95,9 @@ export function PaperReader({
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => afterExit(onClose, DRAWER_EXIT_MS)}
       aria-labelledby="reader-title"
-      className="ml-auto mr-0 h-dvh max-h-none w-[min(68rem,100vw)] max-w-none overflow-hidden border-l border-border bg-surface p-0 text-text backdrop:bg-black/40"
+      className="drawer ml-auto mr-0 h-dvh max-h-none w-[min(68rem,100vw)] max-w-none overflow-hidden border-l border-border bg-surface p-0 text-text backdrop:bg-black/40"
     >
       <div className="flex h-full flex-col">
         <header className="flex items-start gap-4 border-b border-border px-5 py-4 sm:px-8">

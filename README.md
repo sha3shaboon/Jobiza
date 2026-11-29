@@ -290,6 +290,14 @@ They load automatically in Claude Code sessions opened on this repository:
 | `web-design-guidelines`, `react-best-practices`, `composition-patterns`, `react-native-skills` | vercel-labs/agent-skills |
 | `ui-ux-pro-max` | nextlevelbuilder/ui-ux-pro-max-skill |
 | `bencium-innovative-ux-designer`, `bencium-controlled-ux-designer` | bencium/bencium-claude-code-design-skill |
+| `ui-animation` | mblode/agent-skills |
+| `baseline-ui`, `fixing-motion-performance`, `fixing-accessibility`, `improve-ui`, `ui-skills-root` | ibelick/ui-skills ([ui-skills.com](https://www.ui-skills.com/)) |
+
+The app's motion follows `ui-animation`. The tokens are in `src/app/globals.css` (`--ease-enter`, `--dur-pop` and the
+rest), and the rules are: animate only `transform` and `opacity`; give quick feedback when a button is pressed;
+make exits faster than entrances; let menus grow from the button that opened them; and save celebrations for rare
+moments. Screens you use all the time, like the editor and lists, stay calm. With *reduce motion* on in the operating
+system, movement becomes plain fades.
 
 Each folder's `SOURCE.md` records the upstream commit, licence and any local changes.
 

@@ -4,6 +4,7 @@ import type { Editor } from "@tiptap/react";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ProposalPlan, ProposalSection } from "@/db/schema";
+import { SuccessCheck } from "@/components/ui/success-check";
 import { api } from "@/lib/client-api";
 import type { DocNode } from "@/lib/writing/doc";
 
@@ -53,6 +54,8 @@ export function ProposalPanel({
   onWritten: () => void;
 }) {
   const [status, setStatus] = useState<Status>({ state: "idle" });
+  // Set when a "write everything" run finishes, for a small moment of celebration.
+  const [finished, setFinished] = useState(false);
   const [, setTick] = useState(0);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [note, setNote] = useState("");
@@ -113,6 +116,7 @@ export function ProposalPanel({
           await writeOne(todo[i]);
         }
         setStatus({ state: "idle" });
+        if (!stop.current && todo.length > 1) setFinished(true);
       } catch (err) {
         setStatus({ state: "error", message: (err as Error).message });
       }
@@ -170,6 +174,12 @@ export function ProposalPanel({
             </button>
           )}
         </div>
+      )}
+      {finished && !writing && (
+        <p role="status" className="mb-4 flex items-center gap-3 rounded-[10px] bg-accent-soft px-3 py-2.5 font-medium text-accent">
+          <SuccessCheck />
+          Your proposal is written. Read it through and make it yours.
+        </p>
       )}
       {status.state === "error" && (
         <p role="alert" className="mb-4 rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-danger">

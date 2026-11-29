@@ -1,5 +1,6 @@
 "use client";
 
+import { FileText, Plus, ScrollText, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -34,9 +35,11 @@ export function DocumentList({ documents }: { documents: Doc[] }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/app/writing/proposal/new" className="btn-secondary">
+            <ScrollText aria-hidden className="size-[18px]" strokeWidth={1.75} />
             New research proposal
           </Link>
           <button className="btn-primary" onClick={create} disabled={busy}>
+            <Plus aria-hidden className="size-[18px]" strokeWidth={1.75} />
             {busy ? "Creating…" : "New document"}
           </button>
         </div>
@@ -53,11 +56,12 @@ export function DocumentList({ documents }: { documents: Doc[] }) {
           </div>
         </div>
       ) : (
-        <ul className="mt-8 border-b border-border">
+        <ul className="mt-6 grid gap-1">
           {docs.map((d) => (
-            <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-5">
-              <div className="min-w-0">
-                <Link href={`/app/writing/${d.id}`} className="text-lg font-medium break-words hover:underline">
+            <li key={d.id} className="item-row">
+              <span className="icon-tile">{d.kind === "proposal" ? <ScrollText aria-hidden className="size-[18px]" strokeWidth={1.75} /> : <FileText aria-hidden className="size-[18px]" strokeWidth={1.75} />}</span>
+              <div className="min-w-0 flex-1">
+                <Link href={`/app/writing/${d.id}`} className="stretched text-lg font-medium break-words">
                   {d.title}
                 </Link>
                 <p className="mt-1 text-sm text-muted">
@@ -65,8 +69,9 @@ export function DocumentList({ documents }: { documents: Doc[] }) {
                   Edited {date.format(new Date(d.updatedAt))}
                 </p>
               </div>
-              <button className="btn-ghost min-h-10 px-3 text-sm hover:text-danger" onClick={() => remove(d)} aria-label={`Delete ${d.title}`}>
-                Delete
+              <button className="btn-ghost relative z-10 min-h-10 px-3 text-sm hover:text-danger" onClick={() => remove(d)} aria-label={`Delete ${d.title}`}>
+                <Trash2 aria-hidden className="size-4" strokeWidth={1.75} />
+                <span className="sr-only sm:not-sr-only">Delete</span>
               </button>
             </li>
           ))}

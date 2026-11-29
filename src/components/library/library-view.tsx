@@ -1,5 +1,6 @@
 "use client";
 
+import { MessageCircleQuestion, Upload } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client-api";
@@ -11,6 +12,8 @@ const POLL_MS = 3000;
 
 export function LibraryView({ initialPapers }: { initialPapers: PaperSummary[] }) {
   const [papers, setPapers] = useState(initialPapers);
+  // Papers added while you watch slide in; the ones already here don't animate.
+  const [initialIds] = useState(() => new Set(initialPapers.map((p) => p.id)));
   const busy = papers.some((p) => p.status === "queued" || p.status === "processing");
 
   const refresh = useCallback(async () => {
@@ -36,6 +39,7 @@ export function LibraryView({ initialPapers }: { initialPapers: PaperSummary[] }
         </div>
         {papers.some((p) => p.status === "ready") && (
           <Link href="/app/ask" className="btn-primary">
+            <MessageCircleQuestion aria-hidden className="size-[18px]" strokeWidth={1.75} />
             Ask your library
           </Link>
         )}
@@ -62,7 +66,7 @@ export function LibraryView({ initialPapers }: { initialPapers: PaperSummary[] }
         ) : (
           <ul className="border-b border-border">
             {papers.map((p) => (
-              <PaperRow key={p.id} paper={p} onChange={refresh} onDeleted={() => setPapers((l) => l.filter((x) => x.id !== p.id))} />
+              <PaperRow key={p.id} paper={p} fresh={!initialIds.has(p.id)} onChange={refresh} onDeleted={() => setPapers((l) => l.filter((x) => x.id !== p.id))} />
             ))}
           </ul>
         )}
@@ -140,6 +144,7 @@ function AddSources({ onAdded }: { onAdded: (p: PaperSummary) => void }) {
       >
         <p className="font-medium">{uploading ? `Uploading ${uploading} ${uploading === 1 ? "file" : "files"}…` : "Drop PDFs here"}</p>
         <button type="button" className="btn-secondary" onClick={() => fileInput.current?.click()} disabled={uploading > 0}>
+          <Upload aria-hidden className="size-[18px]" strokeWidth={1.75} />
           Choose files
         </button>
         <input
@@ -207,7 +212,7 @@ function StatusPill({ paper }: { paper: PaperSummary }) {
   );
 }
 
-function PaperRow({ paper, onChange, onDeleted }: { paper: PaperSummary; onChange: () => Promise<void>; onDeleted: () => void }) {
+function PaperRow({ paper, fresh, onChange, onDeleted }: { paper: PaperSummary; fresh: boolean; onChange: () => Promise<void>; onDeleted: () => void }) {
   const [working, setWorking] = useState(false);
   const byline = paperByline(paper);
   const ready = paper.status === "ready";
@@ -234,7 +239,7 @@ function PaperRow({ paper, onChange, onDeleted }: { paper: PaperSummary; onChang
   }
 
   return (
-    <li className="grid gap-3 border-t border-border py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
+    <li className={`grid gap-3 border-t border-border py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6 ${fresh ? "row-enter" : ""}`}>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           {ready ? (

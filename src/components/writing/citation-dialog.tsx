@@ -1,5 +1,7 @@
 "use client";
 
+import { afterExit } from "@/lib/motion";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatAuthors } from "@/lib/paper-format";
 import type { CitationItem } from "@/lib/writing/doc";
@@ -37,7 +39,7 @@ export function CitationDialog({
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => afterExit(onClose)}
       onClick={(e) => e.target === ref.current && ref.current?.close()}
       className="m-auto w-[min(40rem,calc(100vw-2rem))] rounded-[16px] border border-border bg-surface p-0 text-text backdrop:bg-black/40"
       aria-labelledby="cite-title"

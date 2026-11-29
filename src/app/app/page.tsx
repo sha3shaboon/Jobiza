@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isDesktop } from "@/lib/env";
+import { Dashboard as Overview } from "@/components/home/dashboard";
+import { listConversations } from "@/server/chat";
+import { listDocuments } from "@/server/documents";
 import { libraryCounts } from "@/server/library";
+import { listReviews } from "@/server/reviews";
 import { requireSession } from "@/server/session";
 import { getSettings } from "@/server/settings";
 
 export const metadata: Metadata = { title: "Home" };
 
-export default async function Dashboard() {
+export default async function Home() {
   const { user } = await requireSession();
   const [settings, library] = await Promise.all([getSettings(user.id), libraryCounts(user.id)]);
   const steps = [
@@ -33,11 +37,31 @@ export default async function Dashboard() {
     },
   ];
   const next = steps.find((s) => !s.done && s.href);
+  const greeting = user.name === "You" ? "Welcome" : `Hello, ${user.name.split(" ")[0]}`;
+
+  // Once everything is set up, home becomes a place to pick up where you left off.
+  if (steps.every((s) => s.done)) {
+    const [documents, reviews, conversations] = await Promise.all([listDocuments(user.id), listReviews(user.id), listConversations(user.id)]);
+    const recent = [
+      ...documents.map((d) => ({ kind: d.kind === "proposal" ? ("proposal" as const) : ("document" as const), id: d.id, title: d.title, href: `/app/writing/${d.id}`, at: d.updatedAt })),
+      ...reviews.map((r) => ({ kind: "review" as const, id: r.id, title: r.title, href: `/app/reviews/${r.id}`, at: r.updatedAt })),
+      ...conversations.map((c) => ({ kind: "question" as const, id: c.id, title: c.title, href: `/app/ask/${c.id}`, at: c.updatedAt })),
+    ]
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, 6);
+    return (
+      <Overview
+        greeting={greeting}
+        counts={{ papers: library.total, questions: conversations.length, reviews: reviews.length, documents: documents.length }}
+        recent={recent}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto grid max-w-5xl gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,38rem)_1fr]">
       <div>
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">{user.name === "You" ? "Welcome" : `Hello, ${user.name.split(" ")[0]}`}</h1>
+        <h1 className="text-3xl font-semibold tracking-[-0.02em]">{greeting}</h1>
         <p className="mt-2 text-lg text-muted">
           {steps.every((s) => s.done) ? "You're all set. Ask your library anything." : `${steps.length === 4 ? "Four" : "Three"} steps and your library is ready to grow.`}
         </p>

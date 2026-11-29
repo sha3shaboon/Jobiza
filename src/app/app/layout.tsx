@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
+import { MotionProvider } from "@/components/motion-provider";
 import { NavLinks } from "@/components/nav-links";
 import { UpdateBanner } from "@/components/updates-panel";
 import { UserMenu } from "@/components/user-menu";
@@ -33,7 +34,9 @@ async function SessionGate({ children }: { children: React.ReactNode }) {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<div className="p-8 text-sm text-muted">Loading…</div>}>
-      <SessionGate>{children}</SessionGate>
+      <MotionProvider>
+        <SessionGate>{children}</SessionGate>
+      </MotionProvider>
     </Suspense>
   );
 }

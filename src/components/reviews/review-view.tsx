@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Answer } from "@/components/ask/answer";
@@ -117,8 +118,16 @@ export function ReviewView({ initial }: { initial: ReviewDetail }) {
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={`-mb-px shrink-0 border-b-2 px-4 py-3 text-[15px] transition-colors duration-150 ${tab === t.id ? "border-accent font-medium text-text" : "border-transparent text-muted hover:text-text"}`}
+              className={`relative shrink-0 px-4 py-3 text-[15px] transition-colors duration-200 ${tab === t.id ? "font-medium text-text" : "text-muted hover:text-text"}`}
             >
+              {tab === t.id && (
+                <motion.span
+                  layoutId="review-tab"
+                  aria-hidden
+                  className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-accent"
+                  transition={{ duration: 0.25, ease: [0.25, 1, 0.5, 1] }}
+                />
+              )}
               {t.label}
               {t.count !== undefined && <span className="ml-1.5 text-sm text-muted tabular-nums">{t.count}</span>}
             </button>

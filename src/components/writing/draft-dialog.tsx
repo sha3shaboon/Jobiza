@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ScopePicker } from "@/components/ask/scope-picker";
 import { api } from "@/lib/client-api";
+import { afterExit } from "@/lib/motion";
 import type { DocNode } from "@/lib/writing/doc";
 import type { PaperSummary } from "@/server/library";
 import type { CitablePaper } from "./citation-node";
@@ -55,7 +56,7 @@ export function DraftDialog({
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => afterExit(onClose)}
       className="m-auto w-[min(40rem,calc(100vw-2rem))] rounded-[16px] border border-border bg-surface p-0 text-text backdrop:bg-black/40"
       aria-labelledby="draft-title"
     >

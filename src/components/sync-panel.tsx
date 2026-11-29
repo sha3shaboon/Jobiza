@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client-api";
+import { afterExit } from "@/lib/motion";
 import { SettingRow } from "./settings-panel";
+import { SuccessCheck } from "./ui/success-check";
+import { Switch } from "./ui/switch";
 
 type Status = {
   device: { id: string; name: string; enabled: boolean; running: boolean; port: number | null; addresses: string[] };
@@ -100,10 +103,9 @@ export function SyncPanel() {
                 onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== status.device.name && void patch({ name: e.target.value.trim() })}
               />
             </div>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input type="checkbox" checked={status.device.enabled} onChange={(e) => void patch({ enabled: e.target.checked })} />
-              Sync with other devices
-            </label>
+            <div className="flex min-h-11 items-center">
+              <Switch checked={status.device.enabled} onChange={(on) => void patch({ enabled: on })} label="Sync with other devices" />
+            </div>
           </div>
 
           <div>
@@ -163,7 +165,7 @@ function PairDialog({ mode, onMode, onDone, onClose }: { mode: "invite" | "join"
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => afterExit(onClose)}
       aria-labelledby="pair-title"
       className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-[16px] border border-border bg-surface p-0 text-text backdrop:bg-black/40"
     >
@@ -238,7 +240,8 @@ function Invite({ onDone }: { onDone: () => void }) {
 
   if (state === "paired")
     return (
-      <p className="rounded-[10px] bg-accent-soft px-4 py-3 text-accent" role="status">
+      <p className="flex items-center gap-3 rounded-[10px] bg-accent-soft px-4 py-3 text-accent" role="status">
+        <SuccessCheck />
         Paired with {peerName}. Your library is copying over now.
       </p>
     );
@@ -352,7 +355,8 @@ function Join({ onDone }: { onDone: () => void }) {
 
   if (result)
     return (
-      <p className="rounded-[10px] bg-accent-soft px-4 py-3 text-accent" role="status">
+      <p className="flex items-center gap-3 rounded-[10px] bg-accent-soft px-4 py-3 text-accent" role="status">
+        <SuccessCheck />
         {result}
       </p>
     );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Telescope } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -98,6 +99,7 @@ export function ReviewsList({ initialReviews }: { initialReviews: Summary[] }) {
           </p>
         )}
         <button className="btn-primary mt-5" disabled={busy || question.trim().length < 10}>
+          <Telescope aria-hidden className="size-[18px]" strokeWidth={1.75} />
           {busy ? "Starting…" : mode === "agentic" ? "Start researching" : "Set up the review"}
         </button>
       </form>
@@ -109,11 +111,14 @@ export function ReviewsList({ initialReviews }: { initialReviews: Summary[] }) {
         {initialReviews.length === 0 ? (
           <p className="mt-3 text-muted">Reviews you start will be listed here.</p>
         ) : (
-          <ul className="mt-4 border-b border-border">
+          <ul className="mt-4 grid gap-1">
             {initialReviews.map((r) => (
-              <li key={r.id} className="grid gap-2 border-t border-border py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
-                <div className="min-w-0">
-                  <Link href={`/app/reviews/${r.id}`} className="text-lg font-medium break-words hover:underline">
+              <li key={r.id} className="item-row">
+                <span className="icon-tile">
+                  <Telescope aria-hidden className="size-[18px]" strokeWidth={1.75} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <Link href={`/app/reviews/${r.id}`} className="stretched text-lg font-medium break-words">
                     {r.title}
                   </Link>
                   <p className="mt-1 text-sm text-muted">
@@ -121,7 +126,7 @@ export function ReviewsList({ initialReviews }: { initialReviews: Summary[] }) {
                     {r.records ? `, ${r.records} records, ${r.included} included` : ""}
                   </p>
                 </div>
-                <span className={`justify-self-start rounded-full px-2.5 py-0.5 text-xs font-medium ${r.status === "ready" ? "bg-accent-soft text-accent" : r.status === "failed" ? "bg-danger-soft text-danger" : "bg-surface-2 text-muted"}`}>
+                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${r.status === "ready" ? "bg-accent-soft text-accent" : r.status === "failed" ? "bg-danger-soft text-danger" : "bg-surface-2 text-muted"}`}>
                   {STATUS_TEXT[r.status]}
                 </span>
               </li>

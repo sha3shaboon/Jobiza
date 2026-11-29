@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { updatesApi, type UpdateState, type UpdatesApi } from "@/lib/updates";
 import { SettingRow } from "./settings-panel";
+import { Switch } from "./ui/switch";
 
 /** Follows the app shell's update state (desktop and Android only). */
 export function useUpdates() {
@@ -74,27 +75,24 @@ export function UpdatesPanel() {
       }
     >
       <div className="grid gap-4">
-        <label className="flex items-start gap-2.5">
-          <input type="checkbox" className="mt-1" checked={state.auto} disabled={state.status === "unsupported"} onChange={(e) => {
-              // Show the change at once; the app confirms it a moment later.
-              setState({ ...state, auto: e.target.checked });
-              void api.setAuto(e.target.checked);
-            }}
-          />
-          <span>
-            <span className="font-medium">Update automatically</span>
-            <span className="block text-sm text-muted">
-              {phone ? "Check every few hours and download new versions on Wi-Fi." : "Check every few hours and download new versions in the background."}
-            </span>
-          </span>
-        </label>
+        <Switch
+          checked={state.auto}
+          disabled={state.status === "unsupported"}
+          label="Update automatically"
+          description={phone ? "Check every few hours and download new versions on Wi-Fi." : "Check every few hours and download new versions in the background."}
+          onChange={(on) => {
+            // Show the change at once; the app confirms it a moment later.
+            setState({ ...state, auto: on });
+            void api.setAuto(on);
+          }}
+        />
 
         <p className={`text-sm ${state.status === "error" || state.status === "permission" ? "text-danger" : "text-muted"}`} aria-live="polite">
           {line}
         </p>
         {state.status === "downloading" && (
           <div className="h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={state.progress ?? 0} aria-valuemin={0} aria-valuemax={100}>
-            <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${state.progress ?? 0}%` }} />
+            <div className="h-full origin-left bg-accent transition-transform duration-300 ease-out" style={{ transform: `scaleX(${(state.progress ?? 0) / 100})` }} />
           </div>
         )}
         {state.notes && (state.status === "available" || state.status === "ready" || state.status === "downloading") && (

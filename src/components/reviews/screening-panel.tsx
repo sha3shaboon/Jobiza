@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useState } from "react";
 import { api } from "@/lib/client-api";
 import { formatAuthors } from "@/lib/paper-format";
@@ -93,9 +94,12 @@ export function ScreeningPanel({
             role="radio"
             aria-checked={filter === f}
             onClick={() => setFilter(f)}
-            className={`min-h-9 rounded-[8px] px-3 ${filter === f ? "bg-surface font-medium text-text ring-1 ring-border" : "text-muted hover:text-text"}`}
+            className={`relative min-h-9 rounded-[8px] px-3 transition-colors duration-200 ${filter === f ? "font-medium text-text" : "text-muted hover:text-text"}`}
           >
-            {f === "pending" ? "To screen" : f === "included" ? "Included" : "Excluded"} <span className="tabular-nums">{counts[f]}</span>
+            {filter === f && <motion.span layoutId="screen-filter" aria-hidden className="absolute inset-0 rounded-[8px] bg-surface shadow-sm ring-1 ring-border" transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }} />}
+            <span className="relative">
+              {f === "pending" ? "To screen" : f === "included" ? "Included" : "Excluded"} <span className="tabular-nums">{counts[f]}</span>
+            </span>
           </button>
         ))}
       </div>

@@ -2,10 +2,13 @@
 
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { BadgeCheck, Download, Feather, Quote } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ClaimCheck, ProposalPlan } from "@/db/schema";
 import { api } from "@/lib/client-api";
+import { afterExit } from "@/lib/motion";
 import type { CitationItem, DocNode } from "@/lib/writing/doc";
 import { CitationContext, CitationNode, type CitablePaper } from "./citation-node";
 import { CitationDialog, type CitationDialogState } from "./citation-dialog";
@@ -179,7 +182,9 @@ export function WritingEditor({
             ← Writing
           </Link>
           <span className="text-sm text-muted" aria-live="polite">
-            {save === "saved" ? "Saved" : save === "saving" ? "Saving…" : save === "error" ? "Couldn't save. Retrying when you type." : "Unsaved changes"}
+            <span key={save} className="text-swap inline-block">
+              {save === "saved" ? "Saved" : save === "saving" ? "Saving…" : save === "error" ? "Couldn't save. Retrying when you type." : "Unsaved changes"}
+            </span>
           </span>
         </div>
 
@@ -227,9 +232,12 @@ export function WritingEditor({
                   role="tab"
                   aria-selected={panel === p}
                   onClick={() => setPanel(p)}
-                  className={`min-h-9 rounded-[8px] px-3 ${panel === p ? "bg-surface font-medium text-text ring-1 ring-border" : "text-muted hover:text-text"}`}
+                  className={`relative min-h-9 rounded-[8px] px-3 transition-colors duration-200 ${panel === p ? "font-medium text-text" : "text-muted hover:text-text"}`}
                 >
+                  {panel === p && <motion.span layoutId="margin-tab" aria-hidden className="absolute inset-0 rounded-[8px] bg-surface shadow-sm ring-1 ring-border" transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }} />}
+                  <span className="relative">
                   {p === "proposal" ? "Proposal" : p === "references" ? `References (${rendered.bibliography.length})` : `Claim check${checks ? ` (${checks.length})` : ""}`}
+                  </span>
                 </button>
               ))}
             </div>
@@ -316,7 +324,48 @@ function Toolbar({
           }
         : null,
   });
-  const [exportOpen, setExportOpen] = useState(false);
+  const [exportOpen, setExportOpenState] = useState(false);
+  const [exportClosing, setExportClosing] = useState(false);
+  const setExportOpen = (open: boolean | ((o: boolean) => boolean)) => {
+    const next = typeof open === "function" ? open(exportOpen) : open;
+    if (next) {
+      setExportClosing(false);
+      setExportOpenState(true);
+    } else if (exportOpen) {
+      setExportClosing(true);
+      afterExit(() => {
+        setExportOpenState(false);
+        setExportClosing(false);
+      }, 100);
+    }
+  };
+  // Close the Export menu on Escape or a click elsewhere, and move focus into it when it opens.
+  const exportRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!exportOpen || exportClosing) return;
+    const close = () => {
+      setExportClosing(true);
+      afterExit(() => {
+        setExportOpenState(false);
+        setExportClosing(false);
+      }, 100);
+    };
+    exportRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      close();
+      exportRef.current?.querySelector<HTMLElement>("[aria-haspopup]")?.focus();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!exportRef.current?.contains(e.target as Node)) close();
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [exportOpen, exportClosing]);
   const btn = (active: boolean | undefined) =>
     `inline-flex min-h-10 min-w-10 items-center justify-center rounded-[8px] px-2.5 text-sm transition-colors duration-150 ${active ? "bg-accent-soft font-semibold text-accent" : "text-text hover:bg-surface-2"}`;
   const run = (fn: (e: Editor) => void) => () => editor && fn(editor);
@@ -346,12 +395,15 @@ function Toolbar({
       </button>
       <span aria-hidden className="mx-1 h-6 w-px bg-border" />
       <button className="btn-secondary min-h-10 px-3 text-sm" onClick={onCite}>
+        <Quote aria-hidden className="size-4" strokeWidth={1.75} />
         Cite
       </button>
       <button className="btn-secondary min-h-10 px-3 text-sm" onClick={onDraft}>
+        <Feather aria-hidden className="size-4" strokeWidth={1.75} />
         Draft with Claude
       </button>
       <button className="btn-secondary min-h-10 px-3 text-sm" onClick={onCheck} disabled={checking}>
+        <BadgeCheck aria-hidden className="size-4" strokeWidth={1.75} />
         {checking ? "Checking…" : "Check claims"}
       </button>
       <span className="ml-auto flex items-center gap-2">
@@ -365,17 +417,23 @@ function Toolbar({
             </option>
           ))}
         </select>
-        <span className="relative">
+        <span className="relative" ref={exportRef}>
           <button className="btn-primary min-h-10 px-3 text-sm" aria-haspopup="menu" aria-expanded={exportOpen} onClick={() => setExportOpen((o) => !o)}>
+            <Download aria-hidden className="size-4" strokeWidth={1.75} />
             Export
           </button>
           {exportOpen && (
-            <div role="menu" className="panel absolute right-0 z-20 mt-2 w-56 p-1 shadow-lg" onMouseLeave={() => setExportOpen(false)}>
+            <div
+              role="menu"
+              data-closing={exportClosing || undefined}
+              className="popover panel absolute right-0 z-20 mt-2 w-56 origin-top-right p-1 shadow-lg"
+              onMouseLeave={() => setExportOpen(false)}
+            >
               {EXPORTS.map((x) => (
                 <button
                   key={x.format}
                   role="menuitem"
-                  className="block w-full rounded-[8px] px-3 py-2 text-left text-sm hover:bg-surface-2"
+                  className="block w-full rounded-[8px] px-3 py-2 text-left text-sm outline-none hover:bg-surface-2 focus-visible:bg-surface-2"
                   onClick={async () => {
                     setExportOpen(false);
                     await beforeExport();
