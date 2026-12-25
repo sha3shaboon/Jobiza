@@ -5,6 +5,7 @@ import { Dashboard as Overview } from "@/components/home/dashboard";
 import { listConversations } from "@/server/chat";
 import { listDocuments } from "@/server/documents";
 import { libraryCounts } from "@/server/library";
+import { listReadingLists } from "@/server/reading-lists";
 import { listReviews } from "@/server/reviews";
 import { requireSession } from "@/server/session";
 import { getSettings } from "@/server/settings";
@@ -41,7 +42,12 @@ export default async function Home() {
 
   // Once everything is set up, home becomes a place to pick up where you left off.
   if (steps.every((s) => s.done)) {
-    const [documents, reviews, conversations] = await Promise.all([listDocuments(user.id), listReviews(user.id), listConversations(user.id)]);
+    const [documents, reviews, conversations, readingLists] = await Promise.all([
+      listDocuments(user.id),
+      listReviews(user.id),
+      listConversations(user.id),
+      listReadingLists(user.id),
+    ]);
     const recent = [
       ...documents.map((d) => ({ kind: d.kind === "proposal" ? ("proposal" as const) : ("document" as const), id: d.id, title: d.title, href: `/app/writing/${d.id}`, at: d.updatedAt })),
       ...reviews.map((r) => ({
@@ -55,6 +61,14 @@ export default async function Home() {
             ? { done: r.screened, total: r.records, label: r.screened < r.records ? `${(r.records - r.screened).toLocaleString()} of ${r.records.toLocaleString()} papers left to screen` : `${r.included.toLocaleString()} papers included` }
             : undefined,
       })),
+      ...readingLists.map((l) => ({
+        kind: "reading" as const,
+        id: l.id,
+        title: l.title,
+        href: `/app/reading/${l.id}`,
+        at: l.updatedAt,
+        progress: l.papers > 0 ? { done: l.read, total: l.papers, label: `${l.read} of ${l.papers} papers read` } : undefined,
+      })),
       ...conversations.map((c) => ({ kind: "question" as const, id: c.id, title: c.title, href: `/app/ask/${c.id}`, at: c.updatedAt })),
     ]
       .sort((a, b) => b.at.localeCompare(a.at))
@@ -62,7 +76,7 @@ export default async function Home() {
     return (
       <Overview
         greeting={greeting}
-        counts={{ papers: library.total, papersThisWeek: library.thisWeek, questions: conversations.length, reviews: reviews.length, documents: documents.length }}
+        counts={{ papers: library.total, papersThisWeek: library.thisWeek, questions: conversations.length, reviews: reviews.length, documents: documents.length, readingLists: readingLists.length }}
         recent={recent}
       />
     );

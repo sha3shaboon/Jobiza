@@ -1,14 +1,14 @@
-import { ArrowUp, FileText, Library, MessageCircleQuestion, PenLine, Plus, ScrollText, Telescope, type LucideIcon } from "lucide-react";
+import { ArrowUp, FileText, Library, ListOrdered, MessageCircleQuestion, PenLine, Plus, ScrollText, Telescope, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { RelativeTime } from "./relative-time";
 
 export type Recent = {
-  kind: "document" | "proposal" | "review" | "question";
+  kind: "document" | "proposal" | "review" | "question" | "reading";
   id: string;
   title: string;
   href: string;
   at: string;
-  /** Reviews: how much of the screening is done. */
+  /** Reviews: how much of the screening is done. Reading lists: how much is read. */
   progress?: { done: number; total: number; label: string };
 };
 
@@ -17,6 +17,7 @@ const KIND: Record<Recent["kind"], { label: string; icon: LucideIcon }> = {
   proposal: { label: "Proposal", icon: ScrollText },
   review: { label: "Review", icon: Telescope },
   question: { label: "Question", icon: MessageCircleQuestion },
+  reading: { label: "Reading list", icon: ListOrdered },
 };
 
 const word = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -42,7 +43,7 @@ export function Dashboard({
   recent,
 }: {
   greeting: string;
-  counts: { papers: number; papersThisWeek: number; questions: number; reviews: number; documents: number };
+  counts: { papers: number; papersThisWeek: number; questions: number; reviews: number; documents: number; readingLists: number };
   recent: Recent[];
 }) {
   return (
@@ -102,7 +103,8 @@ export function Dashboard({
           </Link>
         </section>
 
-        <div className="grid grid-cols-3 gap-3 sm:gap-4 lg:col-span-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:col-span-6">
+          <Tile href="/app/reading" count={counts.readingLists} label={word(counts.readingLists, "Reading list", "Reading lists")} icon={ListOrdered} className="bg-tile-pink" />
           <Tile href="/app/reviews" count={counts.reviews} label={word(counts.reviews, "Review", "Reviews")} icon={Telescope} className="bg-tile-sage" />
           <Tile href="/app/writing" count={counts.documents} label={word(counts.documents, "Document", "Documents")} icon={PenLine} className="bg-tile-butter" />
           <Tile href="/app/ask" count={counts.questions} label={word(counts.questions, "Question", "Questions")} icon={MessageCircleQuestion} className="bg-tile-rose" />
@@ -114,7 +116,7 @@ export function Dashboard({
           Pick up where you left off
         </h2>
         {recent.length === 0 ? (
-          <p className="mt-2 text-muted">Questions, reviews and documents you work on will appear here.</p>
+          <p className="mt-2 text-muted">Questions, reading lists, reviews and documents you work on will appear here.</p>
         ) : (
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
             {recent.map((r) => {

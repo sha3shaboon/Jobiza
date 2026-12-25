@@ -33,6 +33,8 @@ export const SYNCED: TableSpec[] = [
   { table: "review_record", key: "id", newer: "updated_at", parents: { review_id: "review", paper_id: "paper" } },
   { table: "review_event", key: "id", newer: null, parents: { review_id: "review" } },
   { table: "document", key: "id", newer: "updated_at" },
+  // A reading list is sent once its papers are gathered.
+  { table: "reading_list", key: "id", newer: "updated_at", ready: sql`status <> 'gathering'` },
 ];
 const BY_TABLE = new Map(SYNCED.map((t) => [t.table, t]));
 

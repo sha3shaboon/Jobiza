@@ -79,6 +79,10 @@ async function recoverJobs() {
     .update(schema.review)
     .set({ status: "failed", statusDetail: "Jobiza was closed while this step was running. Run it again to continue." })
     .where(inArray(schema.review.status, [...RUNNING_REVIEW]));
+  await db()
+    .update(schema.readingList)
+    .set({ status: "failed", statusDetail: "Jobiza was closed while gathering this list. Gather it again to continue." })
+    .where(eq(schema.readingList.status, "gathering"));
 }
 
 export async function bootstrapDesktop() {

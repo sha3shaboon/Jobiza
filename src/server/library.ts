@@ -235,3 +235,48 @@ export async function addReferences(
   }
   return { added, skipped, truncated: refs.length > 500 };
 }
+
+/** A paper found by a database search, as reviews and reading lists hold it. */
+export type FoundPaper = {
+  title: string;
+  authors: string[];
+  year?: number | null;
+  venue?: string | null;
+  doi?: string | null;
+  abstract?: string | null;
+  url?: string | null;
+  openAccessPdfUrl?: string | null;
+};
+
+/**
+ * The library paper for a search hit: the one already there with the same DOI,
+ * or a new one pre-filled from the hit. A new paper is fetched from its open
+ * access PDF when there is one; otherwise the DOI route falls back to the abstract.
+ * Returns null when the hit has nothing to fetch it by.
+ */
+export async function paperForFound(workspaceId: string, userId: string, r: FoundPaper): Promise<{ id: string; created: boolean } | null> {
+  if (r.doi) {
+    const existing = await db().query.paper.findFirst({
+      where: and(eq(schema.paper.workspaceId, workspaceId), eq(schema.paper.doi, r.doi)),
+      columns: { id: true },
+    });
+    if (existing) return { id: existing.id, created: false };
+  }
+  const id = randomUUID();
+  const base = {
+    id,
+    workspaceId,
+    addedBy: userId,
+    title: r.title,
+    authors: r.authors.map((name) => ({ name })),
+    year: r.year ?? undefined,
+    venue: r.venue ?? undefined,
+    doi: r.doi ?? undefined,
+    abstract: r.abstract ?? undefined,
+  };
+  if (r.openAccessPdfUrl) await db().insert(schema.paper).values({ ...base, source: "url", url: r.openAccessPdfUrl });
+  else if (r.doi) await db().insert(schema.paper).values({ ...base, source: "doi" });
+  else if (r.url) await db().insert(schema.paper).values({ ...base, source: "url", url: r.url });
+  else return null;
+  return { id, created: true };
+}

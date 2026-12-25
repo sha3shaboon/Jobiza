@@ -4,16 +4,12 @@ import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { ReviewCounts, ReviewCriteria } from "@/db/schema";
 import { toSource } from "@/lib/chat/answer";
-import { searchArxiv } from "@/lib/discovery/arxiv";
 import { mergeRecords } from "@/lib/discovery/merge";
-import { searchOpenAlex } from "@/lib/discovery/openalex";
-import { searchPubmed } from "@/lib/discovery/pubmed";
-import { searchSemanticScholar } from "@/lib/discovery/semantic-scholar";
 import { SOURCE_LABELS, SourceUnavailableError, type DiscoveredRecord, type DiscoverySource } from "@/lib/discovery/types";
-import { env } from "@/lib/env";
 import { prismaFlow } from "@/lib/review/prisma";
+import { ALL_SOURCES, searchers } from "./discovery";
 import { ingestPaper } from "./ingest";
-import { LibraryError, workspaceFor } from "./library";
+import { LibraryError, paperForFound, workspaceFor } from "./library";
 import { enqueueIngest } from "./queue";
 import { hybridSearch } from "./retrieval";
 import {
@@ -30,7 +26,6 @@ import {
 type Review = typeof schema.review.$inferSelect;
 type ReviewRecord = typeof schema.reviewRecord.$inferSelect;
 
-export const ALL_SOURCES: DiscoverySource[] = ["openalex", "semantic_scholar", "arxiv", "pubmed"];
 
 /** Limits that keep a review's cost and time predictable. */
 export const LIMITS = {
@@ -295,16 +290,6 @@ export async function acceptAiSuggestions(userId: string, reviewId: string) {
 
 /* ───────────── Steps (run in the worker) ───────────── */
 
-function searchers(): Record<DiscoverySource, (q: { query: string; limit: number; yearFrom?: number; yearTo?: number }) => Promise<DiscoveredRecord[]>> {
-  const e = process.env;
-  return {
-    openalex: (o) => searchOpenAlex(o, { apiKey: e.OPENALEX_API_KEY, mailto: env().CONTACT_EMAIL }),
-    semantic_scholar: (o) => searchSemanticScholar(o, { apiKey: e.SEMANTIC_SCHOLAR_API_KEY }),
-    arxiv: (o) => searchArxiv(o),
-    pubmed: (o) => searchPubmed(o, { apiKey: e.NCBI_API_KEY }),
-  };
-}
-
 async function stepSearch(review: Review) {
   if (!review.queries.length) throw new ReviewAiError("Add at least one search query.");
   const sources = (review.sources.length ? review.sources : ALL_SOURCES) as DiscoverySource[];
@@ -464,30 +449,7 @@ async function stepRetrieve(review: Review, cap: number) {
 /** Reuse a paper already in the library, or create one pre-filled from the record. */
 async function libraryPaperFor(review: Review, r: ReviewRecord): Promise<string | null> {
   if (r.paperId) return r.paperId;
-  if (r.doi) {
-    const existing = await db().query.paper.findFirst({
-      where: and(eq(schema.paper.workspaceId, review.workspaceId), eq(schema.paper.doi, r.doi)),
-    });
-    if (existing) return existing.id;
-  }
-  const id = randomUUID();
-  const base = {
-    id,
-    workspaceId: review.workspaceId,
-    addedBy: review.userId,
-    title: r.title,
-    authors: r.authors.map((name) => ({ name })),
-    year: r.year,
-    venue: r.venue,
-    doi: r.doi,
-    abstract: r.abstract,
-  };
-  // An open-access PDF is fetched directly; otherwise the DOI route falls back to the abstract.
-  if (r.openAccessPdfUrl) await db().insert(schema.paper).values({ ...base, source: "url", url: r.openAccessPdfUrl });
-  else if (r.doi) await db().insert(schema.paper).values({ ...base, source: "doi" });
-  else if (r.url) await db().insert(schema.paper).values({ ...base, source: "url", url: r.url });
-  else return null;
-  return id;
+  return (await paperForFound(review.workspaceId, review.userId, r))?.id ?? null;
 }
 
 async function readablePapers(reviewId: string) {

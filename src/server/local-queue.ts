@@ -1,5 +1,5 @@
 import "server-only";
-import type { IngestJob, ReviewStepJob } from "./queue-names";
+import type { GatherJob, IngestJob, ReviewStepJob } from "./queue-names";
 
 /**
  * Desktop app job runner: the same jobs as the BullMQ worker, run inside the
@@ -7,7 +7,10 @@ import type { IngestJob, ReviewStepJob } from "./queue-names";
  * Jobs aren't persisted here; on startup the app re-queues papers that were
  * still processing (see desktop-bootstrap.ts).
  */
-type Job = { name: "ingest-paper"; data: IngestJob; attempts: number } | { name: "review-step"; data: ReviewStepJob; attempts: number };
+type Job =
+  | { name: "ingest-paper"; data: IngestJob; attempts: number }
+  | { name: "review-step"; data: ReviewStepJob; attempts: number }
+  | { name: "gather-reading"; data: GatherJob; attempts: number };
 
 const CONCURRENCY = 2;
 const RETRY_DELAY_MS = 10_000;
@@ -20,6 +23,9 @@ async function run(job: Job) {
   if (job.name === "ingest-paper") {
     const { ingestPaper } = await import("./ingest");
     await ingestPaper(job.data.paperId);
+  } else if (job.name === "gather-reading") {
+    const { gatherReadingList } = await import("./reading-lists");
+    await gatherReadingList(job.data.listId);
   } else {
     const { runReviewStep } = await import("./reviews");
     await runReviewStep(job.data.reviewId, job.data.step);
@@ -56,4 +62,8 @@ export function addLocalIngest(data: IngestJob) {
 
 export function addLocalReviewStep(data: ReviewStepJob) {
   add({ name: "review-step", data, attempts: 1 });
+}
+
+export function addLocalGather(data: GatherJob) {
+  add({ name: "gather-reading", data, attempts: 1 });
 }

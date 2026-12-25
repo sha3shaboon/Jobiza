@@ -1,6 +1,6 @@
 "use client";
 
-import { House, Library, MessageCircleQuestion, PenLine, Settings, Telescope, type LucideIcon } from "lucide-react";
+import { House, Library, ListOrdered, MessageCircleQuestion, PenLine, Settings, Telescope, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,6 +11,7 @@ const items: Item[] = [
   { href: "/app", label: "Home", short: "Home", icon: House },
   { href: "/app/library", label: "Library", short: "Library", icon: Library },
   { href: "/app/ask", label: "Ask", short: "Ask", icon: MessageCircleQuestion },
+  { href: "/app/reading", label: "Reading lists", short: "Reading", icon: ListOrdered },
   { href: "/app/reviews", label: "Literature reviews", short: "Reviews", icon: Telescope },
   { href: "/app/writing", label: "Writing", short: "Writing", icon: PenLine },
 ];
@@ -31,14 +32,16 @@ export function NavPills() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
+            aria-label={label}
             title={label}
-            className={`relative flex min-h-10 items-center gap-2 rounded-full px-4 text-[15px] transition-colors duration-200 ${
+            className={`relative flex min-h-10 items-center gap-2 rounded-full px-3 text-[15px] lg:px-4 transition-colors duration-200 ${
               active ? "font-semibold text-[var(--blossom-fg)]" : "text-[var(--field-muted)] hover:text-[var(--field-text)]"
             }`}
           >
             {active && <motion.span layoutId="nav-pill" aria-hidden className="absolute inset-0 rounded-full bg-blossom" transition={slide} />}
             <Icon aria-hidden className="relative size-[18px] shrink-0" strokeWidth={1.9} />
-            <span className="relative">{short}</span>
+            {/* Six pills only fit with labels on wide screens; tablets get icons. */}
+            <span className="relative hidden lg:inline">{short}</span>
           </Link>
         );
       })}
@@ -62,7 +65,7 @@ export function SettingsLink() {
   );
 }
 
-/** Phones: a tab bar along the bottom, within thumb reach. */
+/** Phones: a tab bar along the bottom, within thumb reach. Settings is in the account menu there. */
 export function NavTabs() {
   const path = usePathname();
   return (
@@ -70,7 +73,7 @@ export function NavTabs() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 gap-0.5 rounded-t-[24px] bg-field px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      {[...items, settings].map(({ href, label, short, icon: Icon }) => {
+      {items.map(({ href, label, short, icon: Icon }) => {
         const active = isActive(path, href);
         return (
           <Link

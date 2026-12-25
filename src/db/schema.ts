@@ -459,6 +459,69 @@ export const document = pgTable(
   (t) => [index("document_user_idx").on(t.userId, t.updatedAt)],
 );
 
+/* ───────────── Reading lists ───────────── */
+
+/** A step of a reading list, e.g. "Foundations", with what reading it gives you. */
+export type ReadingStage = { title: string; purpose: string };
+
+/** One paper in a suggested reading order. */
+export type ReadingItem = {
+  key: string;
+  /** 1-based position in the suggested order. */
+  order: number;
+  /** Index into the list's stages. */
+  stage: number;
+  /** Why to read it, and why at this point. */
+  reason: string;
+  /** What to look for while reading. */
+  focus?: string;
+  title: string;
+  authors: string[];
+  year?: number;
+  venue?: string;
+  abstract?: string;
+  doi?: string;
+  url?: string;
+  openAccessPdfUrl?: string;
+  citationCount?: number;
+  sources: string[];
+  /** Set once the paper is added to the library. */
+  paperId?: string;
+  read?: boolean;
+};
+
+export type ReadingCounts = { found: number; considered: number; unavailable: { source: string; reason: string }[] };
+
+/** Papers gathered for a question or idea, in a suggested reading order. */
+export const readingList = pgTable(
+  "reading_list",
+  {
+    id: text("id").primaryKey(),
+    /** Set by a trigger on every write; devices sync "changes since N" (see drizzle/0007_reading_lists.sql). */
+    syncSeq: bigint("sync_seq", { mode: "number" }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    question: text("question").notNull(),
+    /** "gathering", "ready" or "failed". */
+    status: text("status").notNull().default("gathering"),
+    statusDetail: text("status_detail"),
+    /** "starter" (a short path in) or "deep" (a fuller reading). */
+    depth: text("depth").notNull().default("starter"),
+    queries: jsonb("queries").$type<string[]>().notNull().default([]),
+    overview: text("overview"),
+    stages: jsonb("stages").$type<ReadingStage[]>().notNull().default([]),
+    items: jsonb("items").$type<ReadingItem[]>().notNull().default([]),
+    counts: jsonb("counts").$type<ReadingCounts>(),
+    ...timestamps,
+  },
+  (t) => [index("reading_list_user_idx").on(t.userId, t.updatedAt)],
+);
+
 /* ───────────── Relations ───────────── */
 
 export const userRelations = relations(user, ({ one, many }) => ({

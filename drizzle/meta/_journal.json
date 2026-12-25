@@ -50,6 +50,13 @@
       "when": 1795738206370,
       "tag": "0006_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798242447655,
+      "tag": "0007_reading_lists",
+      "breakpoints": true
     }
   ]
 }

@@ -2,8 +2,8 @@ import "server-only";
 import { Queue } from "bullmq";
 import IORedis from "ioredis";
 import { env, isDesktop } from "@/lib/env";
-import { addLocalIngest, addLocalReviewStep } from "./local-queue";
-import { QUEUE_NAME, type IngestJob, type ReviewStepJob } from "./queue-names";
+import { addLocalGather, addLocalIngest, addLocalReviewStep } from "./local-queue";
+import { QUEUE_NAME, type GatherJob, type IngestJob, type ReviewStepJob } from "./queue-names";
 
 const g = globalThis as unknown as { __jobizaQueue?: Queue };
 
@@ -33,6 +33,17 @@ export async function enqueueReviewStep(reviewId: string, step: ReviewStepJob["s
   await queue().add("review-step", data, {
     jobId: `review-${reviewId}-${step}-${Date.now()}`,
     attempts: 1, // steps record their own failures; the user retries from the UI
+    removeOnComplete: 500,
+    removeOnFail: 500,
+  });
+}
+
+export async function enqueueGather(listId: string) {
+  const data: GatherJob = { listId };
+  if (isDesktop()) return addLocalGather(data);
+  await queue().add("gather-reading", data, {
+    jobId: `gather-${listId}-${Date.now()}`,
+    attempts: 1, // a failed gather is recorded on the list; the user retries from the UI
     removeOnComplete: 500,
     removeOnFail: 500,
   });

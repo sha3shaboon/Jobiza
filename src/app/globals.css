@@ -326,6 +326,25 @@ select.input {
   transform: translateX(-50%);
 }
 
+/* Indeterminate progress: a bar that sweeps across its track (transform only) */
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.sweep {
+  animation: sweep 1.4s var(--ease-move) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    animation: none;
+    transform: none;
+  }
+}
+
 /* The one orchestrated moment: blossoms open on the landing field */
 @keyframes bloom {
   from {

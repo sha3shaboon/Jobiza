@@ -14,6 +14,7 @@ See [`docs/SPEC.md`](docs/SPEC.md) for the product decisions and the phased buil
 | 1. Foundation | Docker stack, DB schema, auth (magic link, password, Google, ORCID), encrypted BYOK, model picker, worker | ✅ done |
 | 2. Library + chat | PDF/DOI/URL ingest, OCR, local embeddings, hybrid search, cited chat, PDF viewer | ✅ done |
 | 3. Literature review | Source connectors, agentic + screening modes, PRISMA log, matrix | ✅ done |
+| Reading lists | Gather papers for a question or idea, suggested reading order in stages, add to library, track what you've read | ✅ done |
 | 4. Writing editor | CSL citations, Zotero/BibTeX, claim checker, DOCX/PDF/LaTeX export | ✅ done |
 | Desktop (Windows) | The whole app on one computer: embedded database, local jobs, no server | ✅ done |
 | Android | The whole app on the phone, same features, works offline | ✅ done |
@@ -180,6 +181,16 @@ Details:
 - **Reading the papers**: the *Papers* tab lists every record as soon as the search finds them, and keeps updating while Claude screens. Click any title (included, excluded or not yet screened) to open it in a reader panel: the abstract, Claude's screening note and table values, and links to the publisher, PubMed or arXiv. *Read the full text here* adds the paper to your library, fetches an open-access copy when there is one (otherwise the abstract), and shows the PDF in the panel. Reading a paper never changes its screening decision or the PRISMA counts.
 - **Audit trail**: the PRISMA tab shows identification, screening (with exclusion reasons), retrieval and inclusion counts plus an activity log. The screening log downloads as CSV, with every decision, who made it (you or Claude) and why.
 
+## How reading lists work
+
+*Reading* gathers papers for a question you're asking or an idea you're exploring, and suggests the order to read them in.
+
+1. **Plan**: Claude turns the question into 3 to 5 keyword searches, covering the topic, the methods behind it, the work closest to an idea, and reviews of the area.
+2. **Search**: Jobiza runs them on OpenAlex, Semantic Scholar, arXiv and PubMed (12 results per search per source), merges duplicates, and shortlists up to 60 papers: those ranked highest by a source come first, then those found by several sources, then the most cited.
+3. **Order**: Claude picks 5 to 10 papers (*Starter path*) or 12 to 20 (*Deep dive*) from the shortlist, only by id, so every paper is real. It groups them into 2 to 4 stages, usually foundations and reviews, then key studies, then recent work and open questions. Each paper gets a reason for reading it at that point and what to look for.
+
+On the list you can tick papers off as read (the progress shows on Home), read the abstract, open the DOI, add one paper or all of them to your library (an open-access PDF is fetched when there is one, otherwise the abstract; papers already in your library are linked, not added twice), ask about the topic, or gather again. Gathering runs in the background, so you can leave the page. Reading lists sync between your devices like everything else.
+
 ## Sign-in providers
 
 Email/password and magic links work out of the box. Google and ORCID buttons appear only when their credentials are set:
@@ -239,6 +250,11 @@ Every endpoint accepts a session cookie or `Authorization: Bearer <token>`. The 
 | GET / POST | `/api/v1/conversations` | List; start one (`scopePaperIds` optional) |
 | GET / PATCH / DELETE | `/api/v1/conversations/:id` | Messages with citations; change scope; delete |
 | POST | `/api/v1/conversations/:id/messages` | Ask `{ "question": "…" }`; streams Server-Sent Events: `sources`, `text`, then `done` or `error` |
+| GET / POST | `/api/v1/reading-lists` | List; start gathering `{ question, depth: "starter" \| "deep" }` |
+| GET / DELETE | `/api/v1/reading-lists/:id` | List with stages, ordered papers and their library state |
+| POST | `/api/v1/reading-lists/:id/gather` | Gather again with the same question |
+| POST | `/api/v1/reading-lists/:id/library` | Add papers to the library `{ keys? }` (all when omitted) |
+| PATCH | `/api/v1/reading-lists/:id/items` | Mark a paper read `{ key, read }` |
 | GET / POST | `/api/v1/reviews` | List; start `{ question, mode: "agentic" \| "screening" }` |
 | GET / PATCH / DELETE | `/api/v1/reviews/:id` | Review with records, PRISMA counts and log; edit queries, criteria, sources, columns |
 | POST | `/api/v1/reviews/:id/plan` | Claude suggests queries, criteria and columns |

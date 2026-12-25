@@ -29,7 +29,7 @@ export function describeApiError(err: unknown): string {
   return "Something went wrong. Try again.";
 }
 
-async function structured<T extends z.ZodType>(
+export async function structured<T extends z.ZodType>(
   { client, model }: ClaudeContext,
   schema: T,
   system: string,

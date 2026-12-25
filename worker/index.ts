@@ -2,13 +2,14 @@
  * Background worker: long-running jobs live here, outside the web process
  * (PDF ingestion, embeddings and literature-review agents in later phases).
  * Jobs: paper ingestion (PDF text, OCR, chunking, embeddings) and literature-review steps
- * (search, screening, full-text retrieval, table extraction, synthesis).
+ * (search, screening, full-text retrieval, table extraction, synthesis), and gathering reading lists.
  */
 import { Queue, Worker, type Job } from "bullmq";
 import IORedis from "ioredis";
 import { ingestPaper } from "../src/server/ingest";
+import { gatherReadingList } from "../src/server/reading-lists";
 import { runReviewStep } from "../src/server/reviews";
-import { QUEUE_NAME, type IngestJob, type JobName, type ReviewStepJob } from "../src/server/queue-names";
+import { QUEUE_NAME, type GatherJob, type IngestJob, type JobName, type ReviewStepJob } from "../src/server/queue-names";
 
 const connection = new IORedis(process.env.REDIS_URL ?? "redis://localhost:6379", { maxRetriesPerRequest: null });
 
@@ -18,6 +19,11 @@ const handlers: Record<JobName, (job: Job) => Promise<unknown>> = {
     const { reviewId, step } = job.data as ReviewStepJob;
     await runReviewStep(reviewId, step);
     return { reviewId, step };
+  },
+  "gather-reading": async (job) => {
+    const { listId } = job.data as GatherJob;
+    await gatherReadingList(listId);
+    return { listId };
   },
   "ingest-paper": async (job) => {
     await ingestPaper((job.data as IngestJob).paperId);
